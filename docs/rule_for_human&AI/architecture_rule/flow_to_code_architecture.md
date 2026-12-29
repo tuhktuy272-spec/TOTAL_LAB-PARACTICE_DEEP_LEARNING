@@ -1,4 +1,4 @@
-# FLOW TO CODE ARCHITECTURE — COMPUTER VISION LAB & COURSEWORK REPOSITORY
+# FLOW TO CODE ARCHITECTURE — DEEP LEARNING LAB & COURSEWORK REPOSITORY
 
 > **Traceability map từ luồng nghiệp vụ (learning / experiment flow) đến điểm code cụ thể (track, thư mục, module).**
 >
@@ -14,7 +14,7 @@
 |---|---|
 | **Document** | `flow_to_code_architecture.md` |
 | **Companion** | `architecture_rule.md` |
-| **Repository** | Computer Vision Lab & Coursework |
+| **Repository** | Deep Learning Lab & Coursework |
 | **Status** | Active |
 | **Primary Language** | Vietnamese prose; English technical terminology |
 | **Created** | 2026-12-18T22:45:00+07:00 |
@@ -75,7 +75,7 @@ flowchart TD
 | 3.1 | `data/raw/` | Input bất biến, không ghi |
 | 3.2 | `src/<track>/src/` (data module) | Đọc, split theo nguồn, lưu manifest |
 | 3.3 | `data/processed/` | Output dẫn xuất + script sinh ra nó |
-| 3.4 | `.agents/rules/COMPUTER_VISION_RULES.md` §1–§2 | Governing rule cho split và preprocessing |
+| 3.4 | `.agents/rules/PYTORCH_FRAMEWORK_RULES.md`§2 | Governing rule cho split và preprocessing |
 
 ---
 
@@ -101,7 +101,7 @@ flowchart TD
 | 5.1 | `src/<track>/src/` (eval module) | Tính metric trên test split |
 | 5.2 | `experiments/results/<experiment>/` | Lưu confusion matrix, prediction grid, metric |
 | 5.3 | `.agents/rules/RESULTS_REPORTING.md` | Metric kèm 5W1H |
-| 5.4 | `.agents/rules/COMPUTER_VISION_RULES.md` §4–§5 | Metric theo task và error analysis |
+| 5.4 | `.agents/rules/PYTORCH_FRAMEWORK_RULES.md`§5 | Metric theo task và error analysis |
 
 ---
 
@@ -136,9 +136,9 @@ flowchart TD
 | Step | Code location | Behaviour |
 |---|---|---|
 | 8.1 | `docs/plan/` | Plan overview / detail trước khi làm |
-| 8.2 | `docs/description/` | Mô tả kiến trúc, hướng dẫn |
+| 8.2 | `docs/description&report/` | Mô tả kiến trúc, audit, báo cáo HTML |
 | 8.3 | `docs/bugs/` | Bug report |
-| 8.4 | `docs/report/` | Báo cáo kết quả, audit |
+| 8.4 | `docs/save_log_agents/` | Nhật ký phiên làm việc của agent |
 | 8.5 | `.agents/rules/MD_CONVENTION.md` | Chuẩn markdown cho mọi file `.md` |
 
 ---
@@ -162,4 +162,3 @@ flowchart TD
 - [architecture_rule.md](architecture_rule.md)
 - [working_rule.md](../working_rule_between_human&Agent/working_rule.md)
 - [rule_code.md](../rule_code/rule_code.md)
-- [.agents/rules/COMPUTER_VISION_RULES.md](../../../.agents/rules/COMPUTER_VISION_RULES.md)

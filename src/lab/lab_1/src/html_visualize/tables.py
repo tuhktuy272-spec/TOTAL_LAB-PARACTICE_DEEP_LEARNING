@@ -1,77 +1,43 @@
 import html
 from pathlib import Path
 
-STATUSES = ("PASS", "SKIP", "FAIL", "UNVERIFIED")
-NUMERIC_COLUMNS = ("bytes", "mae", "w", "h", "width", "height", "k_max", "count", "ratio_value")
-WRAP_COLUMNS = ("filename", "file", "reason", "box", "path", "detail")
+THEME_PATH = Path(__file__).resolve().parent / "theme.css"
+STATUS_TOKENS = {"PASS", "SKIP", "FAIL", "UNVERIFIED"}
 
 
-def _theme():
-    return Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
+def load_theme_css():
+    return THEME_PATH.read_text(encoding="utf-8")
 
 
-def _cell_class(key, value):
-    classes = []
-    if key in NUMERIC_COLUMNS:
-        classes.append("num")
-    if key in WRAP_COLUMNS:
-        classes.append("wrap")
-    text = str(value).strip().upper()
-    if key == "status" and text in STATUSES:
-        classes.append(f"status-{text}")
-        classes.append("wrap")
-    return " ".join(classes)
-
-
-def _render_value(key, value):
-    if value is None:
-        text = "&mdash;"
-    elif isinstance(value, float):
-        text = html.escape(f"{value:.4f}", quote=True)
-    else:
-        text = html.escape(str(value), quote=True)
-        if str(value).strip() == "":
-            text = "&mdash;"
-    if key == "status":
-        upper = str(value).strip().upper()
-        if upper in STATUSES:
-            return f'<span class="status-{upper}">{html.escape(upper, quote=True)}</span>'
-    return text
+def _render_cell(value):
+    text = str(value)
+    if text in STATUS_TOKENS:
+        cls = f"lab1-badge lab1-badge-{text.lower()}"
+        return f'<span class="{cls}">{html.escape(text, quote=True)}</span>'
+    return html.escape(text, quote=True)
 
 
 def render_table(title, columns, rows):
-    head = "".join(
-        f'<th scope="col">{html.escape(label, quote=True)}</th>' for _, label in columns
+    css = load_theme_css()
+    safe_title = html.escape(str(title), quote=True)
+    header_cells = "".join(
+        f"<th>{html.escape(str(col), quote=True)}</th>" for col in columns
     )
-    if rows:
-        body = []
-        for row in rows:
-            cells = []
-            for key, _ in columns:
-                value = row.get(key)
-                css = _cell_class(key, value)
-                class_attr = f' class="{css}"' if css else ""
-                cells.append(f"<td{class_attr}>{_render_value(key, value)}</td>")
-            body.append("<tr>" + "".join(cells) + "</tr>")
-        body_html = "".join(body)
-    else:
-        body_html = (
-            f'<tr><td colspan="{len(columns)}" class="wrap">Chưa có dữ liệu</td></tr>'
-        )
-    caption = html.escape(title, quote=True)
-    return (
-        f"<style>{_theme()}</style>"
-        '<div class="lab1-table-scroll">'
-        f'<table class="lab1-table"><caption>{caption}</caption>'
-        f"<thead><tr>{head}</tr></thead><tbody>{body_html}</tbody></table>"
-        "</div>"
-    )
-
-
-def summarize(rows):
-    counts = {status: 0 for status in STATUSES}
+    body_rows = []
     for row in rows:
-        status = str(row.get("status", "")).strip().upper()
-        if status in counts:
-            counts[status] += 1
-    return counts
+        if isinstance(row, dict):
+            values = [row.get(col, "") for col in columns]
+        else:
+            values = list(row)
+        tds = "".join(f"<td>{_render_cell(val)}</td>" for val in values)
+        body_rows.append(f"<tr>{tds}</tr>")
+    body_html = "".join(body_rows)
+    return (
+        f"<style>{css}</style>"
+        f'<div class="lab1-table">'
+        f'<div class="lab1-table-title">{safe_title}</div>'
+        f'<div class="lab1-table-wrap">'
+        f"<table><thead><tr>{header_cells}</tr></thead>"
+        f"<tbody>{body_html}</tbody></table>"
+        f"</div></div>"
+    )

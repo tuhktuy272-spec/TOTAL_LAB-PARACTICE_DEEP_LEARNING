@@ -1,44 +1,39 @@
-<h1 align="center">🧪 LAB 1 · Basic Image Processing with OpenCV &amp; Pillow</h1>
+<h1 align="center">🧠 LAB 1 · FashionMNIST Classification with PyTorch (MLP)</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Computer%20Vision-Lab%201-16324F?style=for-the-badge" alt="Lab 1" />
-  <img src="https://img.shields.io/badge/Python-3.10.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/OpenCV-5.1.0-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV" />
-  <img src="https://img.shields.io/badge/Pillow-12.3.0-8A2BE2?style=for-the-badge" alt="Pillow" />
-  <img src="https://img.shields.io/badge/NumPy-2.2.6-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
-  <img src="https://img.shields.io/badge/Matplotlib-3.10.9-11557C?style=for-the-badge" alt="Matplotlib" />
-  <img src="https://img.shields.io/badge/Jupyter-Kernel%20cv--lab1-F37626?style=for-the-badge&logo=jupyter&logoColor=white" alt="Jupyter" />
-  <img src="https://img.shields.io/badge/pytest-78%20passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="pytest" />
+  <img src="https://img.shields.io/badge/Deep%20Learning-Lab%201-16324F?style=for-the-badge" alt="Lab 1" />
+  <img src="https://img.shields.io/badge/Python-3.14.3-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyTorch-2.16.0%2Bcpu-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/torchvision-0.29.2%2Bcpu-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="torchvision" />
+  <img src="https://img.shields.io/badge/NumPy-2.5.5-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
+  <img src="https://img.shields.io/badge/Jupyter-Kernel%20dl--lab1-F37626?style=for-the-badge&logo=jupyter&logoColor=white" alt="Jupyter" />
+  <img src="https://img.shields.io/badge/pytest-83%20passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="pytest" />
 </p>
 
-<p align="center"><strong>Đọc ảnh · Xuất đa định dạng · Chuyển màu · Crop · Resize · Vẽ hình &amp; ghi chữ</strong></p>
+<p align="center"><strong>Tensor · DataLoader · Stratified Split · MLP · Autograd · Checkpoint Parity · 5 Experiments · Confusion Matrix</strong></p>
 
 <hr />
 
 <h2>📋 Project overview</h2>
 
-<p><strong>Lab 1</strong> là bài thực hành nền tảng của môn Computer Vision: làm quen với cách một ảnh số được biểu diễn dưới dạng mảng pixel và cách thao tác trên ảnh bằng hai thư viện phổ biến nhất trong Python là <code>OpenCV</code> và <code>Pillow</code>.</p>
+<p><strong>Lab 1</strong> là bài thực hành nền tảng của môn Deep Learning (Chương 2 · Mạng nơ-ron nhân tạo): xây dựng hoàn chỉnh pipeline phân loại ảnh thời trang trên bộ dữ liệu <strong>FashionMNIST</strong> (70.000 ảnh xám 28 × 28, 10 lớp) bằng <code>PyTorch</code> và <code>torchvision</code>.</p>
 
-<p>Toàn bộ bài làm xoay quanh <strong>một ảnh PNG duy nhất</strong> tại <code>.data/lab/lab1/computer_vision_image.png</code> (739 × 415, 8-bit RGB). Từ ảnh gốc, ta thực hiện tuần tự các thao tác cơ bản rồi lưu lại kết quả ở nhiều định dạng để kiểm chứng bằng cách <strong>đọc lại từ ổ đĩa</strong>.</p>
-
-<p>Kết quả bàn giao là một notebook chạy lại được từ đầu trên macOS: <code>src/lab/lab_1/notebook/notebook_lab1.ipynb</code>.</p>
+<p>Dữ liệu gốc nằm tại <code>.data/lab/lab1/FashionMNIST</code> (8 tệp gốc chỉ đọc, kiểm chứng SHA-256 trước và sau chạy), chia phân tầng cố định 48.000 Train / 12.000 Val / 10.000 Test. Kết quả bàn giao là notebook chạy sạch từ kernel mới: <code>src/lab/lab_1/notebook/notebook_lab1.ipynb</code>.</p>
 
 <hr />
 
 <h2>🎯 Problem statement</h2>
 
-<p>Ảnh số là một mảng số. Nhưng cùng một ảnh có thể được biểu diễn theo nhiều cách khác nhau, và mỗi cách đều có cái bẫy riêng:</p>
+<p>Huấn luyện mạng nơ-ron đầu tiên thường dễ vướng các lỗi phương pháp luận làm sai lệch kết quả thực nghiệm:</p>
 
 <ul>
-  <li>🔀 <strong>Thứ tự kênh màu.</strong> OpenCV đọc theo <strong>BGR</strong>, còn Matplotlib hiển thị theo <strong>RGB</strong>. Nếu không đổi kênh, ảnh sẽ bị đảo đỏ và xanh lam.</li>
-  <li>🧭 <strong>Hướng ảnh.</strong> Ảnh có thể mang thông tin EXIF xoay. Nếu xoay hai lần, ảnh sẽ sai chiều.</li>
-  <li>🫥 <strong>Alpha.</strong> Kênh trong suốt khi bị bỏ đi mà không ghép nền sẽ biến thành nền đen.</li>
-  <li>🗜️ <strong>Nén.</strong> Cùng một ảnh khi lưu JPEG/WebP sẽ mất dữ liệu; cần đo sai số thay vì tin vào cảm giác.</li>
-  <li>📐 <strong>Hình học.</strong> Cắt sai thứ tự <code>[y, x]</code> hay resize sai thứ tự <code>(W, H)</code> sẽ cho ảnh méo hoặc rỗng.</li>
-  <li>✏️ <strong>Vẽ.</strong> Hình phải nằm trong biên ảnh, hình tròn không bị méo theo tỷ lệ khung, chữ phải đọc được.</li>
+  <li>🔒 <strong>Rò rỉ tập Test (Data Leakage).</strong> Dùng tập Test để chọn kiến trúc hoặc siêu tham số làm điểm đánh giá bị lạc quan giả tạo. Cần tách <code>Val</code> phân tầng cố định và chỉ chạm <code>Test</code> đúng 1 lần cuối cùng.</li>
+  <li>🎲 <strong>Không tái lập kết quả.</strong> Thiếu cố định <code>seed</code> khiến hai lần chạy cho sai lệch ngẫu nhiên, không thể so sánh công bằng giữa 5 cấu hình <code>EXP-00..EXP-04</code>.</li>
+  <li>💾 <strong>Lưu/nạp checkpoint không an toàn.</strong> Lưu cả object Python dễ lỗi bảo mật; cần tách riêng <code>state_dict</code> (<code>.pt</code>) + <code>.meta.json</code>, nạp với <code>weights_only=True</code> và kiểm tra độ lệch logits (<code>parity = 0.0</code>).</li>
+  <li>📊 <strong>Đánh giá sơ sài.</strong> Chỉ nhìn Accuracy tổng bỏ sót các cặp lớp dễ nhầm (như <code>Shirt</code> vs <code>T-shirt/top</code>); cần đủ Precision/Recall/F1 từng lớp, ma trận nhầm lẫn 10×10 và lưới mẫu sai tiêu biểu.</li>
 </ul>
 
-<p><strong>Mục tiêu:</strong> thực hiện đúng tất cả các thao tác trên, hiển thị bằng chứng trực quan ngay trong notebook và kiểm tra bằng số đo thực nghiệm chứ không phải kết quả viết tay.</p>
+<p><strong>Mục tiêu:</strong> chuẩn hóa toàn bộ quy trình từ dữ liệu → mô hình → huấn luyện → kiểm chứng checkpoint → so sánh 5 cấu hình → đánh giá cuối và kiểm thử 4 tầng.</p>
 
 <hr />
 
@@ -49,14 +44,12 @@
     <tr><th>#</th><th>Chức năng</th><th>Mô tả</th></tr>
   </thead>
   <tbody>
-    <tr><td>1</td><td>🖼️ Đọc &amp; hiển thị ảnh</td><td>Đọc song song bằng Pillow và OpenCV, chuẩn hóa hướng/alpha/độ sâu về RGB <code>uint8 (H, W, 3)</code>.</td></tr>
-    <tr><td>2</td><td>💾 Xuất đa định dạng</td><td>Dò mọi codec thật sự ghi được, xuất ảnh, <strong>đọc lại</strong>, so khớp pixel hoặc tính MAE, ghi trạng thái PASS/SKIP/FAIL/UNVERIFIED.</td></tr>
-    <tr><td>3</td><td>🎨 Chuyển không gian màu</td><td>RGB → Grayscale, HSV, CIELAB; chuyển ngược về RGB và đo sai khác lượng tử hóa.</td></tr>
-    <tr><td>4</td><td>✂️ Crop</td><td>ROI tự chọn theo tọa độ/tỷ phần, khung đúng tỷ lệ <code>p:q</code> bất kỳ, mức giữ lại, điểm neo, và quét <em>toàn bộ</em> tỷ lệ nguyên tố khả thi.</td></tr>
-    <tr><td>5</td><td>📏 Resize</td><td>Theo hệ số, ép thẳng (stretch), chèn viền (fit), phủ kín (cover), cắt đúng tỷ lệ rồi resize.</td></tr>
-    <tr><td>6</td><td>🖍️ Vẽ &amp; văn bản</td><td>Đường thẳng, hình tròn, hình chữ nhật, dòng chữ <code>LAB 1 - COMPUTER VISION</code>, tự co giãn theo khung, có viền tăng tương phản.</td></tr>
-    <tr><td>7</td><td>📊 Bảng HTML</td><td>Mọi kết quả hiển thị bằng bảng HTML có CSS riêng (chỉ trong <code>.lab1-table</code>), bốn trạng thái có màu + nhãn chữ.</td></tr>
-    <tr><td>8</td><td>✅ Kiểm thử</td><td>78 test pytest: unit, integration, cấu trúc notebook và chạy notebook thật bằng kernel sạch.</td></tr>
+    <tr><td>1</td><td>📦 Dữ liệu &amp; chia phân tầng</td><td>Tải FashionMNIST, chuẩn hóa về <code>[-1, 1]</code>, tách phân tầng 48k/12k/10k không giao nhau và băm SHA-256 nguồn.</td></tr>
+    <tr><td>2</td><td>🧱 Kiến trúc <code>FashionMLP</code></td><td>Mạng MLP linh hoạt (<code>784 → 256 → 128 → 10</code>, 235.146 tham số), hỗ trợ ReLU/LeakyReLU/GELU/Tanh và khởi tạo He/Xavier.</td></tr>
+    <tr><td>3</td><td>🏋️ Huấn luyện &amp; Checkpoint</td><td>Vòng lặp <code>train_model</code> tái lập theo seed, lưu riêng <code>state_dict</code> + <code>.meta.json</code>, nạp <code>weights_only=True</code> với <code>max_abs_diff = 0.0</code>.</td></tr>
+    <tr><td>4</td><td>🧪 So sánh 5 cấu hình</td><td>Chạy <code>EXP-00..EXP-04</code> trên cùng <code>Train/Val</code>, chọn <code>EXP-04 (SGD lr=1e-2, m=0.9)</code> đạt <code>Val Acc = 89.86%</code>.</td></tr>
+    <tr><td>5</td><td>📊 Đánh giá &amp; Phân tích lỗi</td><td>Đánh giá cuối trên 10.000 ảnh Test (<code>88.51%</code>), Precision/Recall/F1 10 lớp, ma trận nhầm lẫn 10×10 và lưới ảnh đúng/sai.</td></tr>
+    <tr><td>6</td><td>✅ Kiểm thử 4 tầng</td><td>83 test pytest (config, unit, cấu trúc/hygiene 0 comment/icon, chạy sạch kernel <code>dl-lab1</code>, integration).</td></tr>
   </tbody>
 </table>
 
@@ -64,33 +57,16 @@
 
 <h2>🏗️ System architecture</h2>
 
-<p>Luồng dữ liệu: notebook chỉ <em>điều phối</em>, các phép xử lý nặng nằm trong module. Các lệnh cốt lõi của bài học (<code>Image.open</code>, <code>cv2.imread</code>, <code>cv2.cvtColor</code>, lát cắt NumPy, <code>cv2.resize</code>) vẫn hiện trực tiếp trong notebook để người đọc thấy rõ.</p>
-
-<pre><code>config ─ Đường dẫn &amp; tham số
+<pre><code>config (paths.py · settings.py)
    │
    ▼
-Notebook ─ Đọc PNG ──► pixels ─ RGB chuẩn
-   │                        │
-   │                        ├──► Notebook · Gray / HSV / Lab
-   │                        ├──► geometry ─ Crop &amp; Resize
-   │                        └──► export ── Lượt xuất 1
-   │                                 ▲
-   │                                 │
-   │            drawing ◄── geometry ┘
-   │               │
-   │               └──► export ── Lượt xuất 2
+Notebook (C01–C12) ──► data.py (FashionMNIST 48k/12k/10k)
    │
-   ├──► figures ── Lưới ảnh có nhãn
-   └──► html_visualize ── Bảng đối chiếu</code></pre>
-
-<p><strong>Trách nhiệm từng nhóm:</strong></p>
-<ul>
-  <li><code>config/</code> — một nơi duy nhất cho đường dẫn và tham số.</li>
-  <li><code>src/processing/</code> — chuẩn hóa pixel, hình học, vẽ.</li>
-  <li><code>src/export.py</code> — dò codec, xuất, xác minh đọc lại.</li>
-  <li><code>src/figures.py</code> + <code>src/html_visualize/</code> — trình bày.</li>
-  <li><code>notebook/</code> — kịch bản P00–P08.</li>
-</ul>
+   ├──► models.py (FashionMLP) ──► trainer.py (EXP-00 + Checkpoint)
+   ├──► experiments.py (EXP-00..EXP-04 trên Train/Val)
+   ├──► metrics.py (Test Acc · Precision/Recall/F1 · Confusion Matrix)
+   ├──► figures.py + html_visualize/ (6 PNG · bảng .lab1-table)
+   └──► export.py (manifest · 4 CSV · 2 checkpoints · SHA-256)</code></pre>
 
 <hr />
 
@@ -102,83 +78,65 @@ Notebook ─ Đọc PNG ──► pixels ─ RGB chuẩn
 ├── __tests__/
 │   ├── .gitkeep
 │   ├── README.md
-│   └── test_lab1_flow.py               🔗 Integration test xuyên suốt
+│   └── test_lab1_flow.py              🔗 1 integration test đầu-cuối
 ├── config/
 │   ├── __init__.py
-│   ├── paths.py                       🧭 ROOT / LAB_DIR / INPUT_FILE / NOTEBOOK_FILE / OUTPUT_ROOT
-│   ├── settings.py                    ⚙️ Mọi tham số dùng chung
+│   ├── paths.py                       🧭 Đường dẫn &amp; override DL_LAB1_DATA_DIR / DL_LAB1_OUTPUT_ROOT
+│   ├── settings.py                    ⚙️ ExperimentSpec · CLASS_NAMES · 5 cấu hình EXP-00..04
 │   ├── README.md
 │   └── __tests__/
 │       ├── .gitkeep
 │       ├── README.md
-│       └── test_config.py             ✅ 12 test
+│       └── test_config.py             ✅ 10 test
 ├── notebook/
-│   ├── notebook_lab1.ipynb            📓 Notebook chính thức (28 cells, đã lưu outputs)
+│   ├── notebook_lab1.ipynb            📓 Notebook chính thức (21 cells: 9 MD + 12 code)
 │   ├── README.md
 │   └── __tests__/
 │       ├── .gitkeep
-│       ├── test_notebook.py           ✅ 8 test cấu trúc
+│       ├── README.md
+│       ├── test_notebook.py           ✅ 2 test cấu trúc &amp; hygiene
 │       └── test_run_notebook.py       ✅ 1 test chạy kernel sạch
 └── src/
     ├── __init__.py
-    ├── export.py                      💾 Dò codec · xuất · đọc lại · trạng thái
-    ├── figures.py                     🖼️ Lưới Matplotlib có nhãn
+    ├── data.py                        📦 FashionMNIST · Stratified Split · SHA-256
+    ├── models.py                      🧱 FashionMLP · khởi tạo He/Xavier · đếm tham số
+    ├── trainer.py                     🏋️ Huấn luyện · lưu/nạp weights_only=True · parity
+    ├── metrics.py                     📊 Suy luận · Precision/Recall/F1 · Confusion Matrix
+    ├── experiments.py                 🧪 Điều phối 5 cấu hình EXP-00..EXP-04
+    ├── figures.py                     🖼️ 6 biểu đồ Matplotlib
+    ├── export.py                      💾 Run dir · manifest · CSV · PNG
     ├── README.md
     ├── html_visualize/
     │   ├── __init__.py
-    │   ├── tables.py                  📊 Dựng bảng HTML + escape + trạng thái
+    │   ├── README.md
+    │   ├── tables.py                  📋 Dựng bảng HTML escape an toàn
     │   └── theme.css                  🎨 CSS giới hạn trong .lab1-table
-    ├── processing/
-    │   ├── __init__.py
-    │   ├── pixels.py                  🔬 Chuẩn hóa RGB · MAE
-    │   ├── geometry.py                📐 ROI · ratio box · quét tỷ lệ · resize
-    │   └── drawing.py                 🖍️ Vẽ hình · chữ · kiểm tra biên
     └── __tests__/
         ├── .gitkeep
         ├── README.md
-        ├── test_pixels.py             ✅ 12 test
-        ├── test_geometry.py           ✅ 18 test
-        ├── test_drawing.py            ✅ 5 test
-        ├── test_export.py             ✅ 10 test
-        └── test_visuals.py            ✅ 9 test</code></pre>
+        └── test_*.py                  ✅ 7 tệp unit test (69 test)</code></pre>
 
 <hr />
 
 <h2>⚙️ Installation / Run / Test</h2>
 
 <h3>1 · Cài đặt môi trường</h3>
-
-<pre><code class="language-bash">ROOT='/Users/voanhnhat-ticoder-coder/Documents/COMPUTER_VISION/TOTAL_LAB&amp;PRACTICE_COMPUTER_VISION'
-cd "$ROOT"
-source venv/bin/activate
-python3 -m pip install opencv-python Pillow numpy matplotlib jupyterlab ipykernel pytest nbformat nbclient
-python3 -m ipykernel install --user --name cv-lab1 --display-name "Python 3 (CV Lab 1)"</code></pre>
-
-<blockquote>⚠️ Dấu <code>&amp;</code> trong tên thư mục có ý nghĩa đặc biệt với shell — luôn đặt đường dẫn trong dấu nháy.</blockquote>
+<pre><code class="language-powershell">cd "&lt;root_repo&gt;"
+python -m pip install torch torchvision numpy matplotlib Pillow jupyterlab ipykernel pytest nbformat nbclient
+python -m ipykernel install --sys-prefix --name dl-lab1 --display-name "Python 3 (DL Lab 1)"</code></pre>
 
 <h3>2 · Chạy notebook</h3>
-
-<pre><code class="language-bash">cd "$ROOT"
-jupyter lab
-# mở src/lab/lab_1/notebook/notebook_lab1.ipynb
-# chọn kernel: Python 3 (CV Lab 1)
-# Kernel ▸ Restart Kernel and Run All Cells</code></pre>
-
-<p>Hoặc chạy headless bằng nbclient:</p>
-<pre><code class="language-python">import nbformat
-from nbclient import NotebookClient
-node = nbformat.read("src/lab/lab_1/notebook/notebook_lab1.ipynb", as_version=4)
-NotebookClient(node, kernel_name="cv-lab1", timeout=600).execute()</code></pre>
+<pre><code class="language-powershell">cd "&lt;root_repo&gt;"
+python -m jupyterlab</code></pre>
+<p>Mở <code>src/lab/lab_1/notebook/notebook_lab1.ipynb</code>, chọn kernel <strong>Python 3 (DL Lab 1)</strong>, rồi <em>Restart Kernel and Run All Cells</em>.</p>
 
 <h3>3 · Chạy test</h3>
-
-<pre><code class="language-bash">cd "$ROOT/src/lab"
-python3 -m pytest -q --import-mode=importlib lab_1/config/__tests__ lab_1/src/__tests__ lab_1/notebook/__tests__ lab_1/__tests__</code></pre>
-
-<p>Kết quả thực tế: <strong>78 passed</strong>.</p>
+<pre><code class="language-powershell">cd "&lt;root_repo&gt;\src\lab"
+pytest -q --import-mode=importlib lab_1</code></pre>
+<p>Kết quả thực tế: <strong>83 passed</strong>.</p>
 
 <h3>4 · Đầu ra</h3>
-<p>Mỗi lượt chạy tạo một thư mục mới: <code>output/&lt;YYYYmmdd_HHMMSS_microseconds&gt;/</code> ngay trong <code>src/lab/lab_1</code>. Không ghi đè lượt trước, không ghi vào <code>.data</code> hay các thư mục mã nguồn con.</p>
+<p>Mỗi lượt chạy tạo một thư mục mới: <code>output/&lt;YYYYmmddTHHMMSSffffffZ_hex&gt;/</code> ngay trong <code>src/lab/lab_1</code> (15 tệp, đã <code>.gitignore</code>).</p>
 
 <hr />
 
@@ -189,16 +147,11 @@ python3 -m pytest -q --import-mode=importlib lab_1/config/__tests__ lab_1/src/__
     <tr><th>Bước</th><th>Input</th><th>Output thực tế</th></tr>
   </thead>
   <tbody>
-    <tr><td>Đọc ảnh</td><td><code>computer_vision_image.png</code></td><td>PNG · RGB · 739 × 415 · uint8 · 3 kênh · không alpha</td></tr>
-    <tr><td>Xuất lượt 1</td><td>RGB chuẩn hóa</td><td>27 PASS · 4 SKIP · 5 UNVERIFIED · 0 FAIL</td></tr>
-    <tr><td>Grayscale</td><td>RGB</td><td>(415, 739) · 0–255</td></tr>
-    <tr><td>HSV</td><td>RGB</td><td>(415, 739, 3) · H 0–179, S/V 0–255</td></tr>
-    <tr><td>CIELAB</td><td>RGB</td><td>(415, 739, 3) · L 0–255, a/b quanh 128</td></tr>
-    <tr><td>ROI 10–70% × 20–80%</td><td>RGB</td><td>NumPy khớp Pillow từng pixel</td></tr>
-    <tr><td>Khung 16:9</td><td>739 × 415</td><td>box <code>(1, 0, 737, 414)</code> → 736 × 414</td></tr>
-    <tr><td>Canvas</td><td>ROI 16:9</td><td>640 × 360 đúng tỷ lệ</td></tr>
-    <tr><td>Vẽ</td><td>Canvas 640 × 360</td><td>+ đường đỏ · tròn xanh lá · chữ nhật xanh lam · chữ trắng</td></tr>
-    <tr><td>Xuất lượt 2</td><td><code>annotated</code></td><td>26 PASS · 5 SKIP · 5 UNVERIFIED · 0 FAIL · <code>annotated.png</code> đọc lại khớp tuyệt đối</td></tr>
+    <tr><td>Dữ liệu</td><td>FashionMNIST (8 tệp gốc)</td><td>48.000 Train · 12.000 Val · 10.000 Test · Tensor <code>[64, 1, 28, 28]</code> trong <code>[-1, 1]</code></td></tr>
+    <tr><td>Baseline (<code>EXP-00</code>)</td><td>MLP <code>784→256→128→10</code>, Adam <code>1e-3</code></td><td>Best Epoch 9: <code>Val Acc = 89.32%</code>, <code>Val Loss = 0.3090</code>, <code>Test Acc = 88.44%</code></td></tr>
+    <tr><td>Checkpoint Parity</td><td><code>best_baseline.pt</code> + <code>.meta.json</code></td><td>Nạp <code>weights_only=True</code>: <code>max_abs_diff = 0.0</code> (<code>PASS</code>)</td></tr>
+    <tr><td>5 Thử nghiệm</td><td><code>EXP-00..EXP-04</code> trên <code>Train/Val</code></td><td><code>EXP-04 (SGD lr=1e-2, m=0.9)</code> thắng: <code>Val Acc = 89.86%</code>, <code>Test Acc = 88.51%</code></td></tr>
+    <tr><td>Kiểm chứng cuối</td><td>6 PNG + 4 CSV + 8 tệp nguồn</td><td>6/6 PNG đọc lại khớp · 8/8 SHA-256 nguồn bất biến · <code>manifest = COMPLETED</code></td></tr>
   </tbody>
 </table>
 
@@ -207,12 +160,10 @@ python3 -m pytest -q --import-mode=importlib lab_1/config/__tests__ lab_1/src/__
 <h2>📈 Results</h2>
 
 <ul>
-  <li>✅ <strong>78/78 test đạt</strong> (12 config · 12 pixels · 18 geometry · 5 drawing · 10 export · 9 visuals · 8 notebook · 1 clean-kernel run · 2 flow).</li>
-  <li>✅ Notebook <strong>18/18 code cells</strong> thực thi, <strong>0 lỗi</strong>, 11 output ảnh, 13 output bảng HTML.</li>
-  <li>✅ Hai lượt xuất ảnh: <strong>0 FAIL</strong>. PNG và WebP lossless khớp từng pixel (MAE = 0); JPEG/WebP lossy có MAE dưới ngưỡng 12.</li>
-  <li>✅ Định dạng ghi &amp; đọc lại được: PNG, JPG/JPEG/JPE, WebP, BMP/DIB, TIFF, GIF, PBM/PGM/PPM/PNM/PFM/XBM, JP2/J2K, AVIF, TGA, PCX, QOI, SGI, DDS, RAS/SR, HDR…</li>
-  <li>✅ Ảnh nguồn <strong>không đổi</strong>: SHA-256 <code>42de8a34…28eab</code> trước và sau.</li>
-  <li>✅ Quét toàn bộ tỷ lệ <code>p:q</code> nguyên tố khả thi — mọi khung đều có kích thước đúng và <code>w·q = h·p</code>.</li>
+  <li>✅ <strong>83/83 test đạt</strong> (10 config · 69 unit · 3 notebook · 1 flow).</li>
+  <li>✅ Notebook <strong>12/12 code cells</strong> chạy 0 lỗi; xuất đủ 15 tệp artifact (4 CSV, 6 PNG, 4 tệp checkpoint, 1 manifest).</li>
+  <li>✅ Mô hình chọn lọc <code>EXP-04</code> đạt <strong>88.51% Test Accuracy</strong>, <code>checkpoint_parity max_abs_diff = 0.0</code>.</li>
+  <li>✅ Tài liệu đối chiếu đầy đủ: <code>docs/description&amp;report/architecture/adr/lab/lab1/architecture_lab1.md</code>, <code>docs/description&amp;report/audit/lab/lab1/code_base_audit.md</code>, <code>docs/description&amp;report/report/lab/lab1/lab1_report.html</code> và <code>docs/save_log_agents/lab/lab1/README.md</code>.</li>
 </ul>
 
 <hr />
@@ -220,11 +171,8 @@ python3 -m pytest -q --import-mode=importlib lab_1/config/__tests__ lab_1/src/__
 <h2>🚧 Limitation</h2>
 
 <ul>
-  <li>Môi trường thực tế dùng <code>venv/</code> thay cho <code>.venv-lab1</code> như plan gợi ý (đã tái sử dụng môi trường sẵn có).</li>
-  <li>Một số codec thiếu bộ ghi trong môi trường: <code>.heic</code>, <code>.heif</code>, <code>.jxl</code>, <code>.exr</code> → trạng thái <strong>SKIP</strong> kèm lý do.</li>
-  <li>Một số codec ghi được nhưng không đọc lại được bằng Pillow (<code>.pam</code>, <code>.hdr</code>, <code>.pic</code>) hoặc buộc đổi kích thước/icon (<code>.ico</code>, <code>.icns</code>) → <strong>UNVERIFIED</strong>, ghi rõ lý do thay vì đánh dấu đạt.</li>
-  <li>Định dạng 1-bit (PBM/XBM) và grayscale (PGM) mất thông tin màu — được so sánh với đúng bản dữ liệu đã chuẩn bị cho bộ ghi đó.</li>
-  <li>MAE của JPEG/WebP phụ thuộc nội dung ảnh: vùng có chi tiết mạnh hoặc mép chữ sẽ sai khác lớn hơn vùng mượt.</li>
+  <li>Huấn luyện trên CPU (<code>PyTorch 2.16.0+cpu</code>); chưa đo tốc độ trên GPU CUDA.</li>
+  <li>MLP phẳng bỏ qua tương quan không gian 2D nên vẫn nhầm lẫn giữa <code>Shirt</code>, <code>T-shirt/top</code>, <code>Pullover</code> và <code>Coat</code>.</li>
 </ul>
 
 <hr />
@@ -232,14 +180,10 @@ python3 -m pytest -q --import-mode=importlib lab_1/config/__tests__ lab_1/src/__
 <h2>🚀 Feature improvements</h2>
 
 <ul>
-  <li>🧪 Thêm test so sánh trực quan (SSIM, PSNR) bên cạnh MAE cho ảnh nén mất dữ liệu.</li>
-  <li>⚡ Duyệt tỷ lệ song song hoặc lưu cache để tăng tốc ảnh lớn, giữ bộ nhớ không tăng.</li>
-  <li>🔤 Hỗ trợ phông Unicode đầy đủ để ghi tiêu đề tiếng Việt có dấu bằng Pillow.</li>
-  <li>🧭 Phân biệt EXIF orientation theo hướng phản chiếu (mã 5, 7) bằng ảnh thử chuyên biệt.</li>
-  <li>📦 Thêm tùy chọn xuất PDF/EXR khi môi trường có bộ ghi tương ứng.</li>
-  <li>📊 Bảng HTML có thể sắp xếp/filter (chỉ khi cần, không thêm JavaScript từ mạng).</li>
+  <li>🧪 Áp dụng Data Augmentation (RandomHorizontalFlip, RandomCrop) và Learning Rate Scheduler (CosineAnnealingLR).</li>
+  <li>📐 Chuyển sang kiến trúc CNN (Lab 4) để khai thác đặc trưng không gian 2D của ảnh 28 × 28.</li>
 </ul>
 
 <hr />
 
-<p align="center"><em>Computer Vision · Lab 1 · 2026</em></p>
+<p align="center"><em>Deep Learning · Lab 1 · 2026</em></p>

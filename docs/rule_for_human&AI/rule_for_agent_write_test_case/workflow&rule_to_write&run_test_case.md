@@ -1,15 +1,15 @@
-<a id="top"></a>
+﻿<a id="top"></a>
 
 <div align="center">
 
 <h1>TESTING WORKFLOW, TEST CASE DESIGN &amp; EXECUTION RULES</h1>
 
-<p><strong>Production-Grade Quality Engineering Baseline for Python · PyTorch · Computer Vision · Notebook · CI/CD</strong></p>
+<p><strong>Production-Grade Quality Engineering Baseline for Python · PyTorch · Deep Learning · Notebook · CI/CD</strong></p>
 
 <p>
   <img src="https://img.shields.io/badge/Python-Quality%20Gate-0b0f19?style=for-the-badge&logo=python&logoColor=3776AB" alt="Python Quality Gate" />
   <img src="https://img.shields.io/badge/PyTorch-Model%20Testing-0b0f19?style=for-the-badge&logo=pytorch&logoColor=EE4C2C" alt="PyTorch Model Testing" />
-  <img src="https://img.shields.io/badge/Computer%20Vision-Pipeline%20Verification-0b0f19?style=for-the-badge&logo=opencv&logoColor=5C3EE8" alt="Computer Vision Verification" />
+  <img src="https://img.shields.io/badge/Deep%20Learning-Pipeline%20Verification-0b0f19?style=for-the-badge&logo=pytorch&logoColor=5C3EE8" alt="Deep Learning Verification" />
   <img src="https://img.shields.io/badge/pytest-Test%20Runner-0b0f19?style=for-the-badge&logo=pytest&logoColor=0A9EDC" alt="pytest" />
   <img src="https://img.shields.io/badge/Notebook-Analysis%20Only-0b0f19?style=for-the-badge&logo=jupyter&logoColor=F37626" alt="Notebook Analysis Only" />
   <img src="https://img.shields.io/badge/CI%2FCD-Quality%20Gates-0b0f19?style=for-the-badge&logo=githubactions&logoColor=FFFFFF" alt="CI/CD Quality Gates" />
@@ -28,7 +28,7 @@
 </div>
 
 > [!NOTE]
-> **Phạm vi:** Python · PyTorch · Computer Vision pipeline (data → transform → model → train → eval → inference), notebook phân tích và CI/CD.
+> **Phạm vi:** Python · PyTorch · Deep Learning pipeline (data → transform → model → train → eval → inference), notebook phân tích và CI/CD.
 > **Mục tiêu:** xây dựng một quy trình kiểm thử có thể truy vết từ **file → function → module → data contract → model output → metric → integration → end-to-end → production**, đồng thời tạo đủ bằng chứng để quyết định **chấp nhận / sửa / từ chối** một thay đổi trước khi merge hoặc deploy.
 
 > [!IMPORTANT]
@@ -69,7 +69,7 @@
 | EXECUTION & GOVERNANCE | 26 | [CHÍNH SÁCH FLAKY TEST (FLAKY TEST POLICY)](#section-26) | Quản trị nondeterminism và quarantine có kiểm soát. |
 | EXECUTION & GOVERNANCE | 27 | [CHÍNH SÁCH COVERAGE (COVERAGE POLICY)](#section-27) | Risk coverage quan trọng hơn line coverage. |
 | EXECUTION & GOVERNANCE | 28 | [FRONTEND REGRESSION SUITE](#section-28) | Blast radius và regression flow theo feature. |
-| EXECUTION & GOVERNANCE | 29 | [COMPUTER VISION VERIFICATION CHECKLIST](#section-29) | Data, model, evaluation và inference verification cho CV. |
+| EXECUTION & GOVERNANCE | 29 | [Deep Learning VERIFICATION CHECKLIST](#section-29) | Data, model, evaluation và inference verification cho CV. |
 | EXECUTION & GOVERNANCE | 30 | [MẪU TEST MATRIX CHO SCREEN (SCREEN TEST MATRIX)](#section-30) | Ví dụ test matrix thực tế cho một screen. |
 | AI, MASTER CONTROLS & REFERENCES | 31 | [QUY TRÌNH DÙNG AI HỖ TRỢ TESTING (AI-ASSISTED TESTING WORKFLOW)](#section-31) | Phạm vi sử dụng AI, prompt contract và verification loop. |
 | AI, MASTER CONTROLS & REFERENCES | 32 | [STOP-AND-ASK RULE KHI THIẾU THÔNG TIN](#section-32) | Dừng, không giả định và chỉ test khi có oracle. |
@@ -1864,7 +1864,7 @@ Không chỉ test file vừa sửa; phải test các flow phụ thuộc.
 
 <a id="section-29"></a>
 
-## 29. COMPUTER VISION VERIFICATION CHECKLIST
+## 29. Deep Learning VERIFICATION CHECKLIST
 
 ### 29.1. Data & Preprocessing
 
@@ -2127,7 +2127,6 @@ Các nguyên tắc trong workflow này được đối chiếu với tài liệu
 | **pytest** | [Documentation](https://docs.pytest.org/en/stable/) · [Fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html) |
 | **torchvision** | [Transforms](https://pytorch.org/vision/stable/transforms.html) · [Datasets](https://pytorch.org/vision/stable/datasets.html) |
 | **scikit-learn** | [Metrics](https://scikit-learn.org/stable/modules/model_evaluation.html) |
-| **OpenCV** | [Documentation](https://docs.opencv.org/4.x/) |
 
 ---
 
@@ -2137,7 +2136,7 @@ Các nguyên tắc trong workflow này được đối chiếu với tài liệu
 
 <br/>
 
-<sub>Python · PyTorch · Computer Vision · Notebook · CI/CD</sub>
+<sub>Python · PyTorch · Deep Learning · Notebook · CI/CD</sub>
 
 <br/><br/>
 

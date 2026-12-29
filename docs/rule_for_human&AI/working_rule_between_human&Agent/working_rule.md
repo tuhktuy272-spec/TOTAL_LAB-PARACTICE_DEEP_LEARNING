@@ -1,4 +1,4 @@
-# WORKING RULE WITH AI — HUMAN × AI ENGINEERING GOVERNANCE
+﻿# WORKING RULE WITH AI — HUMAN × AI ENGINEERING GOVERNANCE
 
 > **Project-wide collaboration contract for requirement analysis, specification, prompting, implementation, testing, review, security, TypeScript reliability, CI/CD quality gates, and accountable Human–AI decision-making.**
 >
@@ -40,7 +40,7 @@
 | **Document** | `working_rule.md` |
 | **Purpose** | Project-wide Human ↔ AI collaboration and engineering governance |
 | **Primary Language** | Vietnamese; technical terminology remains in English where appropriate |
-| **Integrated Source** | `SECTION 2 AI WORKFLOW AND CICD IN TYPESCRIPT.pdf` (section 2 gốc) + bổ sung cho môi trường Computer Vision (Python/PyTorch) |
+| **Integrated Source** | `SECTION 2 AI WORKFLOW AND CICD IN TYPESCRIPT.pdf` (section 2 gốc) + bổ sung cho môi trường Deep Learning (Python/PyTorch) |
 | **Source Integration Date** | 2026-10-08 |
 | **Last Updated** | 2026-12-18T22:45:00+07:00 |
 | **Visual Strategy** | Markdown-native + renderer-safe HTML; no embedded stylesheet blocks or JavaScript |
@@ -927,12 +927,12 @@ Mỗi model/approach phải kèm:
 
 ## 🐍 21. DOMAIN & TECH STACK RULES
 
-Tech stack chính của repository Computer Vision này:
+Tech stack chính của repository Deep Learning này:
 
 <ul>
-  <li><b>Python</b> là ngôn ngữ chính cho data processing, Computer Vision pipeline, AI/ML, notebook và scripting.</li>
+  <li><b>Python</b> là ngôn ngữ chính cho data processing, Deep Learning pipeline, AI/ML, notebook và scripting.</li>
   <li><b>PyTorch</b> (+ <b>torchvision</b>) cho model, training loop và inference; tuân thủ <a href="../../../.agents/rules/PYTORCH_FRAMEWORK_RULES.md">.agents/rules/PYTORCH_FRAMEWORK_RULES.md</a>.</li>
-  <li><b>OpenCV</b> / <b>Pillow</b> / <b>NumPy</b> cho đọc ảnh, tiền xử lý và augmentation; tuân thủ <a href="../../../.agents/rules/COMPUTER_VISION_RULES.md">.agents/rules/COMPUTER_VISION_RULES.md</a>.</li>
+  <li><b>PyTorch</b> / <b>torchvision</b> / <b>NumPy</b> cho tiền xử lý dữ liệu, huấn luyện và đánh giá mô hình; tuân thủ <a href="../../../.agents/rules/PYTORCH_FRAMEWORK_RULES.md">.agents/rules/PYTORCH_FRAMEWORK_RULES.md</a>.</li>
   <li><b>Jupyter Notebook</b> chỉ cho thử nghiệm, trực quan hoá và phân tích; training loop phải là script trong <code>src/</code>.</li>
   <li><b>pytest</b> cho test suite dưới <code>tests/</code> và <code>__tests__/</code> của từng track.</li>
 </ul>

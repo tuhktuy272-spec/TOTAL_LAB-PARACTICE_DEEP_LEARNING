@@ -1,70 +1,72 @@
 .lab1-table {
-  border-collapse: collapse;
-  margin: 8px 0 18px 0;
-  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
-  font-size: 14px;
-  color: #172B3A;
-  background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 12px 0;
+    color: #182b3a;
 }
 
-.lab1-table caption {
-  caption-side: top;
-  text-align: left;
-  font-weight: 600;
-  font-size: 15px;
-  color: #16324F;
-  padding: 6px 2px;
+.lab1-table .lab1-table-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #102a43;
+    margin-bottom: 6px;
 }
 
-.lab1-table th,
-.lab1-table td {
-  border: 1px solid #CBD5E1;
-  padding: 10px 12px;
-  vertical-align: top;
+.lab1-table .lab1-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #dce6ed;
+    border-radius: 6px;
+}
+
+.lab1-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #ffffff;
 }
 
 .lab1-table thead th {
-  background: #16324F;
-  color: #FFFFFF;
-  font-weight: 600;
-  text-align: left;
+    background: #eaf1f6;
+    color: #102a43;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid #dce6ed;
+    font-weight: 700;
+}
+
+.lab1-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e7eff4;
+    vertical-align: top;
 }
 
 .lab1-table tbody tr:nth-child(even) {
-  background: #F1F5F9;
+    background: #f7fafc;
 }
 
-.lab1-table td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.lab1-table .lab1-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
 }
 
-.lab1-table td.wrap {
-  word-break: break-word;
-  max-width: 320px;
+.lab1-table .lab1-badge-pass {
+    background: #d9f0e9;
+    color: #11644e;
 }
 
-.lab1-table .status-PASS {
-  color: #166534;
-  font-weight: 600;
+.lab1-table .lab1-badge-fail {
+    background: #fde8e8;
+    color: #9b1c1c;
 }
 
-.lab1-table .status-SKIP {
-  color: #8A5A00;
-  font-weight: 600;
+.lab1-table .lab1-badge-skip {
+    background: #edf2f7;
+    color: #4a5568;
 }
 
-.lab1-table .status-FAIL {
-  color: #B91C1C;
-  font-weight: 600;
-}
-
-.lab1-table .status-UNVERIFIED {
-  color: #475569;
-  font-weight: 600;
-}
-
-.lab1-table-scroll {
-  overflow-x: auto;
-  max-width: 100%;
+.lab1-table .lab1-badge-unverified {
+    background: #fff0d4;
+    color: #785016;
 }

@@ -1,90 +1,102 @@
-MATTE_RGB = (255, 255, 255)
+from dataclasses import dataclass
 
-ROI_FRACTIONS = (0.10, 0.20, 0.70, 0.80)
 
-CROP_RATIOS = (
-    (1, 1),
-    (5, 4),
-    (4, 3),
-    (3, 2),
-    (16, 10),
-    (16, 9),
-    (2, 1),
-    (21, 9),
-    (4, 5),
-    (3, 4),
-    (2, 3),
-    (10, 16),
-    (9, 16),
-    (1, 2),
-    (9, 21),
-    (7, 5),
-    (37, 20),
+@dataclass(frozen=True)
+class ExperimentSpec:
+    exp_id: str
+    hidden_dims: tuple
+    activation: str
+    dropout: float
+    optimizer: str
+    lr: float
+    weight_decay: float
+    momentum: float
+    epochs: int
+
+
+CLASS_NAMES = (
+    "T-shirt/top",
+    "Trouser",
+    "Pullover",
+    "Dress",
+    "Coat",
+    "Sandal",
+    "Shirt",
+    "Sneaker",
+    "Bag",
+    "Ankle boot",
 )
 
-CROP_KEEPS = (0.25, 0.50, 0.75, 1.00)
+INPUT_SHAPE = (1, 28, 28)
+INPUT_DIM = 784
+NUM_CLASSES = 10
+NORM_MEAN = (0.5,)
+NORM_STD = (0.5,)
+VAL_RATIO = 0.2
+SEED = 42
+BATCH_SIZE = 64
+NUM_WORKERS = 0
+DEFAULT_EPOCHS = 15
+CORRECT_GRID_COUNT = 10
+ERROR_GRID_COUNT = 12
+PARITY_ATOL = 1e-6
 
-ANCHORS = ((0.0, 0.0), (0.5, 0.5), (1.0, 1.0))
-
-SCAN_ALL_RATIOS = True
-
-RESIZE_SCALES = (0.25, 0.50, 0.75, 1.00, 1.50, 2.00)
-
-MAIN_RATIO = (16, 9)
-MAIN_SIZE = (640, 360)
-
-FALLBACK_RATIO = (1, 1)
-FALLBACK_SIZE = (512, 512)
-
-JPEG_QUALITY = 95
-WEBP_QUALITY = 90
-
-FORMAT_EXTENSIONS = (
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".jpe",
-    ".webp",
-    ".bmp",
-    ".dib",
-    ".tif",
-    ".tiff",
-    ".gif",
-    ".pbm",
-    ".pgm",
-    ".ppm",
-    ".pnm",
-    ".pam",
-    ".pfm",
-    ".xbm",
-    ".jp2",
-    ".j2k",
-    ".avif",
-    ".heic",
-    ".heif",
-    ".jxl",
-    ".tga",
-    ".pcx",
-    ".qoi",
-    ".sgi",
-    ".dds",
-    ".ras",
-    ".sr",
-    ".ico",
-    ".icns",
-    ".hdr",
-    ".pic",
-    ".exr",
+BASELINE_SPEC = ExperimentSpec(
+    exp_id="EXP-00",
+    hidden_dims=(256, 128),
+    activation="relu",
+    dropout=0.0,
+    optimizer="adam",
+    lr=1e-3,
+    weight_decay=0.0,
+    momentum=0.0,
+    epochs=DEFAULT_EPOCHS,
 )
 
-TEXT = "LAB 1 - COMPUTER VISION"
-FONT_PATH = None
-
-DRAW_STYLE = {
-    "base_size": (640, 360),
-    "thickness": 2,
-    "line": {"start": (32, 40), "end": (608, 40), "color": (255, 0, 0)},
-    "circle": {"center": (160, 170), "radius": 65, "color": (0, 255, 0)},
-    "rectangle": {"start": (320, 95), "end": (575, 245), "color": (0, 0, 255)},
-    "text": {"origin": (32, 320), "font_scale": 0.8, "color": (255, 255, 255), "outline": (0, 0, 0)},
-}
+EXPERIMENT_SPECS = (
+    BASELINE_SPEC,
+    ExperimentSpec(
+        exp_id="EXP-01",
+        hidden_dims=(64,),
+        activation="relu",
+        dropout=0.0,
+        optimizer="adam",
+        lr=1e-3,
+        weight_decay=0.0,
+        momentum=0.0,
+        epochs=DEFAULT_EPOCHS,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-02",
+        hidden_dims=(512, 256, 128),
+        activation="relu",
+        dropout=0.2,
+        optimizer="adam",
+        lr=1e-3,
+        weight_decay=1e-4,
+        momentum=0.0,
+        epochs=DEFAULT_EPOCHS,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-03",
+        hidden_dims=(256, 128),
+        activation="tanh",
+        dropout=0.0,
+        optimizer="adam",
+        lr=1e-3,
+        weight_decay=0.0,
+        momentum=0.0,
+        epochs=DEFAULT_EPOCHS,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-04",
+        hidden_dims=(256, 128),
+        activation="relu",
+        dropout=0.0,
+        optimizer="sgd",
+        lr=1e-2,
+        weight_decay=0.0,
+        momentum=0.9,
+        epochs=DEFAULT_EPOCHS,
+    ),
+)

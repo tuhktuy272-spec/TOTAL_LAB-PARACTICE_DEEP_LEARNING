@@ -44,6 +44,9 @@ raw_data/
 temp/
 src/coursework/data/
 .data_store/
+.data/**
+!.data/**/
+!.data/**/.gitkeep
 *.rar
 *.zip
 *.tar

@@ -1,4 +1,1 @@
-# Intentionally empty: Silver (preprocessing) adapters are added when WP05 is implemented.
-# Python artifacts are ignored so this placeholder keeps the folder in git.
-__pycache__/
-*.py[cod]
+﻿

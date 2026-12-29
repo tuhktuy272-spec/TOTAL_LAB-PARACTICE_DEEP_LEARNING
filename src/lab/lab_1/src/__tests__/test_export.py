@@ -1,117 +1,82 @@
-import numpy as np
+import json
+import matplotlib.pyplot as plt
 import pytest
-from PIL import Image
 
 from lab_1.src import export
 
 
-@pytest.fixture
-def small_rgb():
-    rng = np.random.default_rng(0)
-    return rng.integers(0, 255, (24, 32, 3), dtype=np.uint8)
+def test_create_run_dir_rejects_equal_protected_dir(tmp_path):
+    protected = tmp_path / "data_protected"
+    protected.mkdir()
+    with pytest.raises(ValueError):
+        export.create_run_dir(protected, [protected])
 
 
-def test_discover_formats_has_png_jpg_webp():
-    specs = export.discover_formats([".png", ".jpg", ".webp"])
-    exts = {(spec["ext"], spec["variant"]) for spec in specs}
-    assert (".png", "default") in exts
-    assert (".jpg", "default") in exts
-    assert (".webp", "default") in exts
-    assert (".webp", "lossless") in exts
+def test_create_run_dir_rejects_inside_and_parent_of_protected_dir(tmp_path):
+    protected = tmp_path / "data_protected"
+    protected.mkdir()
+    with pytest.raises(ValueError):
+        export.create_run_dir(protected / "sub", [protected])
+    with pytest.raises(ValueError):
+        export.create_run_dir(tmp_path, [protected])
 
 
-def test_png_exact_match(small_rgb, tmp_path):
-    specs = [s for s in export.discover_formats([".png"]) if s["variant"] == "default"]
-    rows = export.export_variants(small_rgb, tmp_path / "out", "normalized", specs)
-    row = rows[0]
-    assert row["status"] == "PASS"
-    assert row["mae"] == 0.0
-    assert row["bytes"] > 0
-    assert (tmp_path / "out" / "normalized.png").exists()
+def test_create_run_dir_generates_unique_ids_and_rejects_duplicate(tmp_path):
+    protected = tmp_path / "data_protected"
+    protected.mkdir()
+    out_root = tmp_path / "outputs"
+    run_id_1, run_dir_1 = export.create_run_dir(out_root, [protected])
+    run_id_2, run_dir_2 = export.create_run_dir(out_root, [protected])
+    assert run_id_1 != run_id_2
+    assert run_dir_1.is_dir() and run_dir_2.is_dir()
+    with pytest.raises(FileExistsError):
+        export.create_run_dir(out_root, [protected], run_id=run_id_1)
 
 
-def test_jpg_and_webp_pass(tmp_path):
-    ramp = np.linspace(0, 255, 64, dtype=np.float32)
-    smooth = np.stack(np.meshgrid(ramp, ramp), axis=-1)
-    smooth = np.dstack([smooth, (smooth[:, :, 0] + smooth[:, :, 1]) / 2]).astype(np.uint8)
-    specs = export.discover_formats([".jpg", ".webp"])
-    rows = export.export_variants(smooth, tmp_path / "out", "normalized", specs)
-    by_name = {row["filename"]: row for row in rows}
-    assert by_name["normalized.jpg"]["status"] == "PASS"
-    assert by_name["normalized.webp"]["status"] == "PASS"
-    assert by_name["normalized_lossless.webp"]["status"] == "PASS"
-    assert by_name["normalized_lossless.webp"]["mae"] == 0.0
+@pytest.mark.parametrize("bad_rel", ["../escape.txt", "/abs/path.txt", "a/../../b.txt"])
+def test_resolve_run_path_blocks_traversal_and_absolute(tmp_path, bad_rel):
+    run_dir = tmp_path / "run_01"
+    run_dir.mkdir()
+    with pytest.raises(ValueError):
+        export.resolve_run_path(run_dir, bad_rel)
 
 
-def test_equivalent_extensions_unique_attempts(tmp_path):
-    ramp = np.linspace(0, 255, 64, dtype=np.float32)
-    smooth = np.stack(np.meshgrid(ramp, ramp), axis=-1)
-    smooth = np.dstack([smooth, (smooth[:, :, 0] + smooth[:, :, 1]) / 2]).astype(np.uint8)
-    specs = export.discover_formats([".jpg", ".jpeg", ".jpe"])
-    rows = export.export_variants(smooth, tmp_path / "out", "img", specs)
-    names = {row["filename"] for row in rows}
-    assert len(names) == len(rows)
-    assert all(row["status"] == "PASS" for row in rows)
+def test_write_manifest_atomic_update_and_rejects_nan_inf(tmp_path):
+    run_dir = tmp_path / "run_02"
+    run_dir.mkdir()
+    m_path = export.write_manifest(run_dir, {"status": "RUNNING"})
+    assert json.loads(m_path.read_text(encoding="utf-8"))["status"] == "RUNNING"
+    export.write_manifest(run_dir, {"status": "COMPLETED"})
+    assert json.loads(m_path.read_text(encoding="utf-8"))["status"] == "COMPLETED"
+    with pytest.raises(ValueError):
+        export.write_manifest(run_dir, {"bad": float("nan")})
+    with pytest.raises(ValueError):
+        export.write_manifest(run_dir, {"bad": float("inf")})
 
 
-def test_missing_writer_is_skip(small_rgb, tmp_path):
-    specs = [
-        {
-            "format": "XX",
-            "ext": ".xx",
-            "variant": "default",
-            "writer": None,
-            "options": {},
-            "mode": "RGB",
-            "reason": "Thiếu bộ ghi",
-        }
-    ]
-    rows = export.export_variants(small_rgb, tmp_path / "out", "img", specs)
-    assert rows[0]["status"] == "SKIP"
-    assert rows[0]["reason"] == "Thiếu bộ ghi"
+def test_write_csv_prevents_overwrite_and_rejects_nan(tmp_path):
+    run_dir = tmp_path / "run_03"
+    run_dir.mkdir()
+    csv_path = export.write_csv(
+        run_dir,
+        "summary.csv",
+        ["col_a", "col_b"],
+        [{"col_a": 1, "col_b": 0.5}],
+    )
+    assert csv_path.is_file()
+    with pytest.raises(FileExistsError):
+        export.write_csv(run_dir, "summary.csv", ["col_a", "col_b"], [])
+    with pytest.raises(ValueError):
+        export.write_csv(run_dir, "bad.csv", ["col_a"], [{"col_a": float("nan")}])
 
 
-def test_existing_file_not_overwritten(small_rgb, tmp_path):
-    folder = tmp_path / "out"
-    folder.mkdir()
-    target = folder / "img.png"
-    target.write_bytes(b"existing")
-    specs = [s for s in export.discover_formats([".png"]) if s["variant"] == "default"]
-    rows = export.export_variants(small_rgb, folder, "img", specs)
-    assert rows[0]["status"] == "SKIP"
-    assert target.read_bytes() == b"existing"
-
-
-def test_writer_error_marks_fail_and_continues(small_rgb, tmp_path):
-    specs = [
-        {
-            "format": "BAD",
-            "ext": ".bad",
-            "variant": "default",
-            "writer": "opencv",
-            "options": {},
-            "mode": "RGB",
-            "reason": None,
-        },
-    ] + [s for s in export.discover_formats([".png"]) if s["variant"] == "default"]
-    rows = export.export_variants(small_rgb, tmp_path / "out", "img", specs)
-    assert rows[0]["status"] == "FAIL"
-    assert rows[1]["status"] == "PASS"
-
-
-def test_verify_image_missing(tmp_path):
-    record = export.verify_image(tmp_path / "nope.png")
-    assert record["status"] == "FAIL"
-
-
-def test_verify_image_read_back(small_rgb, tmp_path):
-    path = tmp_path / "ref.png"
-    Image.fromarray(small_rgb).save(path)
-    record = export.verify_image(path, reference=small_rgb, mode_hint=".png")
-    assert record["status"] == "PASS"
-    assert record["mode"] == "RGB"
-
-
-def test_no_non_raster(tmp_path):
-    specs = export.discover_formats([".pdf", ".mp4"])
-    assert specs == []
+def test_save_figure_verifies_png_and_prevents_overwrite(tmp_path):
+    run_dir = tmp_path / "run_04"
+    run_dir.mkdir()
+    fig, ax = plt.subplots()
+    ax.plot([0, 1], [0, 1])
+    info = export.save_figure(run_dir, "figures/sample.png", fig)
+    assert info["width"] > 0 and info["height"] > 0
+    with pytest.raises(FileExistsError):
+        export.save_figure(run_dir, "figures/sample.png", fig)
+    plt.close(fig)

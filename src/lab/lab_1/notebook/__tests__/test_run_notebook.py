@@ -1,65 +1,48 @@
-import hashlib
-import os
-
+import json
 import nbformat
-import pytest
 from nbclient import NotebookClient
-from nbclient.exceptions import CellExecutionError
 
 from lab_1.config import paths
 
 
-def _sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def test_run_notebook_end_to_end_smoke(monkeypatch, tmp_path):
+    data_dir = tmp_path / "data_smoke"
+    out_dir = tmp_path / "output_smoke"
+    ipython_dir = tmp_path / ".ipython"
+    runtime_dir = tmp_path / ".jupyter_runtime"
+    data_dir.mkdir()
+    ipython_dir.mkdir()
+    runtime_dir.mkdir()
+    monkeypatch.setenv("DL_LAB1_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("DL_LAB1_OUTPUT_ROOT", str(out_dir))
+    monkeypatch.setenv("DL_LAB1_SMOKE_TEST", "1")
+    monkeypatch.setenv("IPYTHONDIR", str(ipython_dir))
+    monkeypatch.setenv("JUPYTER_RUNTIME_DIR", str(runtime_dir))
 
-
-def _kernel_available():
-    try:
-        from jupyter_client.kernelspec import KernelSpecManager
-
-        return "cv-lab1" in KernelSpecManager().find_kernel_specs()
-    except Exception:
-        return False
-
-
-@pytest.mark.skipif(not paths.INPUT_FILE.exists(), reason="Thiếu ảnh nguồn")
-@pytest.mark.skipif(not _kernel_available(), reason="Thiếu kernel cv-lab1")
-def test_run_notebook_clean_kernel(tmp_path, monkeypatch):
-    monkeypatch.setenv("LAB1_OUTPUT_ROOT", str(tmp_path / "outputs"))
-    before = _sha(paths.INPUT_FILE)
-
-    node = nbformat.read(paths.NOTEBOOK_FILE, as_version=4)
-    for cell in node.cells:
+    nb = nbformat.read(paths.NOTEBOOK_FILE, as_version=4)
+    for cell in nb.cells:
         if cell.cell_type == "code":
             cell.outputs = []
             cell.execution_count = None
 
     client = NotebookClient(
-        node,
-        kernel_name="cv-lab1",
-        timeout=600,
+        nb,
+        timeout=120,
+        kernel_name="dl-lab1",
         allow_errors=False,
         resources={"metadata": {"path": str(paths.NOTEBOOK_FILE.parent)}},
     )
-    try:
-        client.execute()
-    except CellExecutionError as exc:
-        pytest.fail(f"Notebook lỗi khi chạy: {exc}")
+    client.execute()
 
-    code_cells = [cell for cell in node.cells if cell.cell_type == "code"]
-    assert all(cell.execution_count for cell in code_cells)
-    errors = [output for cell in code_cells for output in cell.outputs if output.output_type == "error"]
-    assert errors == []
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    assert all(c.execution_count is not None for c in code_cells)
 
-    html_outputs = sum(1 for cell in code_cells for output in cell.outputs if "text/html" in output.get("data", {}))
-    image_outputs = sum(1 for cell in code_cells for output in cell.outputs if "image/png" in output.get("data", {}))
-    assert html_outputs >= 5
-    assert image_outputs >= 5
-
-    output_dirs = [p for p in (tmp_path / "outputs").iterdir() if p.is_dir()]
-    assert len(output_dirs) >= 1
-    run_dir = output_dirs[0]
-    for name in ("normalized.png", "normalized.jpg", "normalized.webp", "annotated.png", "annotated.jpg", "annotated.webp", "canvas.png"):
-        assert (run_dir / name).exists(), f"Thiếu {name}"
-
-    assert _sha(paths.INPUT_FILE) == before
+    run_dirs = [p for p in out_dir.iterdir() if p.is_dir()]
+    assert len(run_dirs) == 1
+    manifest = json.loads((run_dirs[0] / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["status"] == "COMPLETED"
+    assert manifest["parity_check"]["passed"] is True
+    assert (run_dirs[0] / "experiments.csv").is_file()
+    assert (run_dirs[0] / "test_summary.csv").is_file()
+    assert (run_dirs[0] / "checkpoints" / "best_baseline.pt").is_file()
+    assert (run_dirs[0] / "figures" / "confusion_matrix.png").is_file()

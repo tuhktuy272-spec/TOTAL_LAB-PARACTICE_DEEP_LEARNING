@@ -1,6 +1,6 @@
-# ARCHITECTURE RULE — COMPUTER VISION LAB & COURSEWORK REPOSITORY
+﻿# ARCHITECTURE RULE — DEEP LEARNING LAB & COURSEWORK REPOSITORY
 
-> **Mandatory architecture contract for this repository: a multi-track Computer Vision practice workspace (labs + coursework + presentation) built with Python and PyTorch.**
+> **Mandatory architecture contract for this repository: a multi-track Deep Learning practice workspace (labs + coursework + presentation) built with Python and PyTorch.**
 >
 > This document is the authoritative source of truth for track boundaries, layer
 > direction, data flow, artifact locations, configuration ownership and execution order.
@@ -13,12 +13,12 @@
 | Field | Value |
 |---|---|
 | **Document** | `architecture_rule.md` |
-| **Repository** | Computer Vision Lab & Coursework (`TOTAL_LAB&PRACTICE_COMPUTER_VISION`) |
+| **Repository** | Deep Learning Lab & Coursework (`TOTAL_LAB-PARACTICE_DEEP_LEARNING`) |
 | **Status** | Active, mandatory |
 | **Scope** | Multi-track CV workspace: `src/lab/`, `src/coursework/`, `src/presentation/`, shared `libs/`, central `tests/`, `docs/` |
 | **Primary Language** | Vietnamese prose; English technical terminology |
 | **Decision Authority** | Human / Project Owner |
-| **Derived From** | Actual source tree, `.agents/rules/AGENT_AI.md`, `.agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`, `.agents/rules/COMPUTER_VISION_RULES.md`, `working_rule.md` Chapter 11, `rule_code.md` Rule 004 / Rule 005 |
+| **Derived From** | Actual source tree, `.agents/rules/AGENT_AI.md`, `.agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`, `working_rule.md` Chapter 11, `rule_code.md` Rule 004 / Rule 005 |
 | **Created** | 2026-12-18T22:45:00+07:00 |
 | **Last Updated** | 2026-12-18T22:45:00+07:00 |
 
@@ -72,7 +72,7 @@ sinh ra dữ liệu mới trong thư mục processed, giữ nguyên bản gốc.
 
 ```mermaid
 graph TD
-    ROOT["TOTAL_LAB&PRACTICE_COMPUTER_VISION"]
+    ROOT["TOTAL_LAB-PARACTICE_DEEP_LEARNING"]
 
     ROOT --> AG[".agents/  immutable rules + templates"]
     ROOT --> TOOLS[".claude/ .codex/ .cursor/ .gemini/  tool-specific config"]
@@ -94,7 +94,7 @@ graph TD
 
     CW --> CWCOM["commons/"]
     CW --> CWNOTE["notebook/"]
-    CW --> CWSRC["src/coursework_cv/  domain · application · infrastructure · presentation"]
+    CW --> CWSRC["src/coursework_dl/  domain · application · infrastructure · presentation"]
 
     PRE --> PRECOM["commons/"]
 
@@ -109,7 +109,7 @@ graph TD
 | `docs/` | Tài liệu dự án đang tiến hoá: plan, description, bugs, report, rule_for_human&AI | Không chứa code |
 | `src/lab/lab_N/` | Track thực hành số N: `config/`, `notebook/`, `src/`, `__tests__/` | Tự chứa; không import chéo track khác |
 | `src/lab/commons/` | Tiện ích dùng chung giữa các lab | Không import `lab_N` cụ thể |
-| `src/coursework/` | Bài coursework: anti-deep-fake, make-fake-data, notebook | Tự chứa |
+| `src/coursework/` | Bài tập lớn môn Deep Learning | Tự chứa |
 | `src/presentation/` | Tài liệu trình bày và code minh hoạ | Không import lab cụ thể |
 | `src/tests/` | Test dùng chung cấp `src` | Không chứa logic nghiệp vụ |
 | `libs/shared/` | Thư viện tái sử dụng độc lập nghiệp vụ | Không phụ thuộc vào track cụ thể |
@@ -153,12 +153,12 @@ src/lab/lab_N/
 
 ### 3.2 Coursework structure
 
-`src/coursework/` là bài tập lớn Computer Vision (hiểu ngữ cảnh giao thông) và hiện đã có
+`src/coursework/` là bài tập lớn Deep Learning và hiện đã có
 implementation riêng theo kiến trúc Clean Architecture + Medallion:
 
 | Nhánh | Mục đích |
 |---|---|
-| `src/coursework/src/coursework_cv/` | Package Python của coursework (domain / application / infrastructure / presentation) |
+| `src/coursework/src/coursework_dl/` | Package Python của coursework (domain / application / infrastructure / presentation) |
 | `src/coursework/data/` | Dữ liệu Medallion (bronze / silver / gold) — không commit vào Git |
 | `src/coursework/notebook/` | Notebook trình bày của coursework |
 
@@ -167,7 +167,7 @@ Subproject `coursework` được thiết kế độc lập với các lab; mọi
 
 ---
 
-## 4. COMPUTER VISION PIPELINE ARCHITECTURE
+## 4. DEEP LEARNING PIPELINE ARCHITECTURE
 
 ### 4.1 Canonical pipeline
 
@@ -189,13 +189,13 @@ graph LR
 
 | Stage | Contract | Governing rule |
 |---|---|---|
-| Split | Theo nguồn (video/subject/session); không leakage; manifest lưu cùng run | `.agents/rules/COMPUTER_VISION_RULES.md` §1 |
-| Preprocess | Một transform canonical; statistic fit trên `train`; RGB/BGR rõ ràng | `COMPUTER_VISION_RULES.md` §2 |
-| Augment | Chỉ `train`; label-aware; là biến số experiment riêng | `COMPUTER_VISION_RULES.md` §3 |
+| Split | Theo nguồn (video/subject/session); không leakage; manifest lưu cùng run | `.agents/rules/PYTORCH_FRAMEWORK_RULES.md` |
+| Preprocess | Một transform canonical; statistic fit trên `train`; RGB/BGR rõ ràng | `PYTORCH_FRAMEWORK_RULES.md` |
+| Augment | Chỉ `train`; label-aware; là biến số experiment riêng | `PYTORCH_FRAMEWORK_RULES.md` |
 | Model | `torch.nn.Module`; device động; seed cố định | `.agents/rules/PYTORCH_FRAMEWORK_RULES.md` |
 | Train | Script trong `src/`, checkpoint đủ state | `.agents/rules/LOGGING_CHECKPOINT_RULES.md` |
-| Evaluate | Metric theo task; threshold từ `val` | `COMPUTER_VISION_RULES.md` §4 |
-| Visual evidence | Prediction grid + confusion matrix + failure taxonomy | `COMPUTER_VISION_RULES.md` §5 |
+| Evaluate | Metric theo task; threshold từ `val` | `PYTORCH_FRAMEWORK_RULES.md` |
+| Visual evidence | Prediction grid + confusion matrix + failure taxonomy | `PYTORCH_FRAMEWORK_RULES.md` |
 | Report | Metric kèm What/Why/When/Where/Who/How | `.agents/rules/RESULTS_REPORTING.md` |
 
 ### 4.3 Artifact locations
@@ -320,4 +320,3 @@ Mọi thay đổi kiến trúc phải cập nhật tài liệu này ở cùng co
 - [flow_to_code_architecture.md](flow_to_code_architecture.md)
 - [.agents/rules/AGENT_AI.md](../../../.agents/rules/AGENT_AI.md)
 - [.agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md](../../../.agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md)
-- [.agents/rules/COMPUTER_VISION_RULES.md](../../../.agents/rules/COMPUTER_VISION_RULES.md)

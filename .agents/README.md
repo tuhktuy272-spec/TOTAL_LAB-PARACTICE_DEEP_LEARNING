@@ -1,4 +1,4 @@
-# README — AI AGENT CONSTITUTION (`.agents/`)
+﻿# README — AI AGENT CONSTITUTION (`.agents/`)
 
 > **Project-wide immutable governance layer for AI coding agents. Defines permanent behavior rules, quality gates, coding standards, and document skeletons that remain stable across all project phases.**
 >
@@ -86,7 +86,6 @@ agents/
 │   ├── NAMING_CONVENTION.md           # File, code, and experiment naming rules
 │   ├── NOTEBOOK_HEADER_CONVENTION.md  # Standardized notebook first-cell headers
 │   ├── PYTORCH_FRAMEWORK_RULES.md     # PyTorch device/seed/VRAM/eval rules
-│   ├── COMPUTER_VISION_RULES.md       # CV split/data/augmentation/metrics/evidence rules
 │   └── RESULTS_REPORTING.md           # 5W1H empirical reporting protocol
 └── templates/                         # Standardized document skeletons
     ├── BUG_TEMPLATE.md                # Bug report skeleton
@@ -142,7 +141,6 @@ To keep projects clean, verifiable, and free of context rot:
 | 4 | **Markdown Timestamps & Links**: All `.md` files must carry 7-field headers with ISO 8601 timestamps and active cross-reference links. | [→](rules/MD_CONVENTION.md) |
 | 5 | **5W1H Results Reporting**: Every reported metric must include What, Why, When, Where, Who, and How context. | [→](rules/RESULTS_REPORTING.md) |
 | 6 | **PyTorch Framework Hygiene**: Enforce `set_seed()`, device-agnostic execution, `weights_only=True`, and VRAM targets. | [→](rules/PYTORCH_FRAMEWORK_RULES.md) |
-| 7 | **CV Data Discipline**: Split by source (no leakage), deterministic preprocessing fit on `train`, train-only augmentation, task-matched metrics, and visual evidence. | [→](rules/COMPUTER_VISION_RULES.md) |
 
 [⬆ Back to top](#readme--ai-agent-constitution-agents)
 
@@ -163,7 +161,6 @@ To keep projects clean, verifiable, and free of context rot:
 | [rules/NAMING_CONVENTION.md](rules/NAMING_CONVENTION.md) | Behavior rule | File/code/experiment naming |
 | [rules/NOTEBOOK_HEADER_CONVENTION.md](rules/NOTEBOOK_HEADER_CONVENTION.md) | Behavior rule | Standardized notebook headers |
 | [rules/PYTORCH_FRAMEWORK_RULES.md](rules/PYTORCH_FRAMEWORK_RULES.md) | Behavior rule | PyTorch device/seed/VRAM/eval |
-| [rules/COMPUTER_VISION_RULES.md](rules/COMPUTER_VISION_RULES.md) | Behavior rule | CV splits/augmentation/metrics/visual evidence |
 | [rules/RESULTS_REPORTING.md](rules/RESULTS_REPORTING.md) | Behavior rule | 5W1H empirical reporting |
 | [templates/BUG_TEMPLATE.md](templates/BUG_TEMPLATE.md) | Document skeleton | Bug report |
 | [templates/CODEBASE_AUDIT_TEMPLATE.md](templates/CODEBASE_AUDIT_TEMPLATE.md) | Document skeleton | Audit report |

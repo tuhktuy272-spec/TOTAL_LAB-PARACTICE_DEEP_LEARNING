@@ -1,37 +1,38 @@
 <h1 align="center">🧠 lab_1 / src</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/OpenCV-5.1.0-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV" />
-  <img src="https://img.shields.io/badge/Pillow-12.3.0-8A2BE2?style=flat-square" alt="Pillow" />
-  <img src="https://img.shields.io/badge/NumPy-2.2.6-013243?style=flat-square&logo=numpy&logoColor=white" alt="NumPy" />
-  <img src="https://img.shields.io/badge/Matplotlib-3.10.9-11557C?style=flat-square" alt="Matplotlib" />
-  <img src="https://img.shields.io/badge/tests-54%20passed-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest" />
+  <img src="https://img.shields.io/badge/PyTorch-2.16.0%2Bcpu-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/NumPy-2.5.5-013243?style=flat-square&logo=numpy&logoColor=white" alt="NumPy" />
+  <img src="https://img.shields.io/badge/Matplotlib-Visualization-11557C?style=flat-square" alt="Matplotlib" />
+  <img src="https://img.shields.io/badge/tests-69%20passed-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest" />
 </p>
 
 <hr />
 
 <h2>🎯 Tầng này làm gì?</h2>
-<p>Chứa <strong>logic xử lý ảnh</strong> của Lab 1. Notebook chỉ điều phối; các phép nhiều nhánh, cần kiểm thử riêng hoặc dùng lại nhiều lần được gom vào đây. Mọi module nhận mảng làm tham số, <strong>bảo toàn đầu vào</strong> và không chạy gì khi import.</p>
+<p>Chứa toàn bộ <strong>logic Deep Learning, huấn luyện, đánh giá, trực quan và xuất tệp</strong> của Lab 1. Notebook chỉ điều phối; mọi module không tạo side effect khi import.</p>
 
 <h2>📦 Chứa gì?</h2>
 <table>
   <thead><tr><th>Tệp / thư mục</th><th>Trách nhiệm</th></tr></thead>
   <tbody>
-    <tr><td><code>processing/pixels.py</code></td><td>Chuẩn hóa ảnh (xám/BGR/BGRA, hướng EXIF, 8/16 bit, ghép nền alpha) về RGB <code>uint8 (H, W, 3)</code>; tính <code>mae()</code>; lấy pixel tâm.</td></tr>
-    <tr><td><code>processing/geometry.py</code></td><td>ROI theo tỷ phần, khung đúng tỷ lệ <code>ratio_box</code>, duyệt toàn bộ tỷ lệ <code>iter_ratios</code>/<code>scan_ratios</code>, resize <code>resize_scaled</code> và <code>resize_frame</code> (fit/cover), vẽ khung xem trước.</td></tr>
-    <tr><td><code>processing/drawing.py</code></td><td>Vẽ đường thẳng, hình tròn, chữ nhật và văn bản lên bản sao RGB; tự co giãn theo khung; kiểm tra biên; tùy chọn phông Unicode.</td></tr>
-    <tr><td><code>export.py</code></td><td>Dò codec (<code>discover_formats</code>), xuất từng biến thể (<code>export_variants</code>), đọc lại và xác minh (<code>verify_image</code>) với trạng thái PASS/SKIP/FAIL/UNVERIFIED.</td></tr>
-    <tr><td><code>figures.py</code></td><td><code>grid()</code> ghép nhiều ảnh thành lưới Matplotlib có nhãn và kích thước thật; <code>save_grid()</code>.</td></tr>
-    <tr><td><code>html_visualize/</code></td><td><code>tables.py</code> dựng bảng HTML (escape, trạng thái có màu), <code>theme.css</code> CSS giới hạn trong <code>.lab1-table</code>.</td></tr>
-    <tr><td><code>__tests__/</code></td><td>54 test cho pixels, geometry, drawing, export và visuals.</td></tr>
+    <tr><td><code>data.py</code></td><td>Tải FashionMNIST, tách phân tầng 48k/12k/10k, tạo DataLoader và tính SHA-256 dữ liệu nguồn.</td></tr>
+    <tr><td><code>models.py</code></td><td>Định nghĩa <code>FashionMLP</code>, khởi tạo He/Xavier và đếm tham số chính xác.</td></tr>
+    <tr><td><code>trainer.py</code></td><td>Cố định seed, huấn luyện từng epoch, lưu/nạp checkpoint <code>weights_only=True</code> và kiểm tra parity.</td></tr>
+    <tr><td><code>metrics.py</code></td><td>Suy luận không gradient, tính Accuracy/Precision/Recall/F1, Confusion Matrix 10×10 và chọn mẫu đúng/sai.</td></tr>
+    <tr><td><code>experiments.py</code></td><td>Điều phối tuần tự 5 cấu hình <code>EXP-00..EXP-04</code> trên cùng <code>Train/Val</code> và chọn mô hình tốt nhất.</td></tr>
+    <tr><td><code>figures.py</code></td><td>Dựng 6 biểu đồ Matplotlib từ kết quả đo thật.</td></tr>
+    <tr><td><code>html_visualize/</code></td><td><code>tables.py</code> và <code>theme.css</code> (<code>.lab1-table</code>, xem <a href="html_visualize/README.md">html_visualize/README.md</a>).</td></tr>
+    <tr><td><code>export.py</code></td><td>Mở <code>output/&lt;run_id&gt;/</code>, chặn ghi vùng cấm, xuất và xác minh manifest/CSV/PNG.</td></tr>
+    <tr><td><code>__tests__/</code></td><td>7 tệp unit test (69 test).</td></tr>
   </tbody>
 </table>
 
 <h2>🔍 Quy ước dữ liệu</h2>
 <ul>
-  <li>Mảng ảnh dùng <code>(H, W, C)</code>, truy cập <code>[y, x]</code>; kích thước truyền cho thư viện dùng <code>(W, H)</code>.</li>
-  <li>Kênh màu đi qua module luôn là <strong>RGB</strong>; đổi BGR/BGRA chỉ ở ranh giới với OpenCV.</li>
-  <li><code>box = (x0, y0, x1, y1)</code>: lấy cạnh trái/trên, loại cạnh phải/dưới.</li>
+  <li>Batch ảnh dạng <code>torch.float32 (B, 1, 28, 28)</code> trong dải <code>[-1, 1]</code>; nhãn dạng <code>torch.int64 (B,)</code> trong <code>0..9</code>.</li>
+  <li>Ma trận nhầm lẫn dùng hàng = nhãn thực tế (<code>Actual</code>), cột = nhãn dự đoán (<code>Predicted</code>).</li>
+  <li>Tập <code>Test</code> tách biệt hoàn toàn khỏi <code>trainer.py</code> và <code>experiments.py</code>.</li>
 </ul>
 
 <hr />
