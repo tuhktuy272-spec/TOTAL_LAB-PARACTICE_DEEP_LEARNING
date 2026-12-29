@@ -32,7 +32,7 @@ Nếu tách rời quy trình lưu vết (run manifest, seed, phiên bản trọn
 
 - Toàn bộ số liệu đưa vào Slide PDF/PPTX và Notebook demo đều đọc trực tiếp từ `artifacts/` do `coursework_dl` xuất ra, loại bỏ sai lệch sao chép thủ công.
 - Logic toán học (tensor trace `224×224 → 196×768 → 197×768 → C logits`, `Flatten+Linear == Conv2d`, occlusion masking) kiểm thử được hoàn toàn offline bằng `pytest` với ảnh tổng hợp trước khi tải trọng số pretrained.
-- Môi trường chạy thống nhất sử dụng `.venv` chung tại `D:\dự án học computer vision\deep learning\.venv` (PyTorch + Torchvision + Matplotlib + Pytest).
+- Môi trường chạy thống nhất sử dụng `.venv` chung tại gốc dự án Deep Learning (`<dl_root>/.venv`, gồm PyTorch + Torchvision + Matplotlib + Pytest).
 
 ## Alternatives rejected
 

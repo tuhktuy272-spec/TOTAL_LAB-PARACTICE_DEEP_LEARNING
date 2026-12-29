@@ -17,7 +17,7 @@
 | `src/coursework/src/coursework_dl/` | **PENDING (`CW-02`)** | Chưa triển khai mã nguồn `coursework_dl` (các tệp cũ của khuôn mẫu gốc đã được làm sạch nội dung). |
 | `src/coursework/notebook/notebook_coursework.ipynb` | **PENDING (`CW-04`)** | Đang là notebook rỗng chờ dựng giao diện gọi `coursework_dl`. |
 | `src/coursework/__tests__/` & `src/__tests__/` | **PENDING (`CW-02..CW-04`)** | Chưa triển khai bộ test 4 lớp cho `coursework_dl`. |
-| Môi trường Python `.venv` | **READY** | `D:\dự án học computer vision\deep learning\.venv\Scripts\python.exe` đã có sẵn `torch 2.16.0+cpu`, `torchvision 0.29.2+cpu`, `numpy`, `matplotlib`, `scikit-learn`, `pytest`, `nbformat`, `nbclient`, `ipykernel`. |
+| Môi trường Python `.venv` | **READY** | `<dl_root>/.venv` đã có sẵn `torch 2.16.0+cpu`, `torchvision 0.29.2+cpu`, `numpy`, `matplotlib`, `scikit-learn`, `pytest`, `nbformat`, `nbclient`, `ipykernel`. |
 
 ---
 

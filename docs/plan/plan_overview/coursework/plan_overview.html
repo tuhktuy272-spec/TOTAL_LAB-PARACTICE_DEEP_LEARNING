@@ -140,12 +140,12 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
       <tbody>
         <tr><td>1. Đặt vấn đề</td><td>Vì sao áp dụng Transformer cho hình ảnh? Khác biệt giữa dữ liệu ảnh (lưới 2D liên tục, số pixel lớn) và chuỗi văn bản (token rời rạc).</td><td>Sơ đồ so sánh biểu diễn ảnh trong CNN (trượt kernel cục bộ) và ViT (chuỗi patch toàn cục).</td></tr>
         <tr><td>2. Kiến trúc tổng quan</td><td><code>Patch Embedding → Positional Embedding → Transformer Encoder → Classification Head</code>.</td><td>Sơ đồ kiến trúc ViT đầy đủ có chú thích từng khối và kích thước.</td></tr>
-        <tr><td>3. Chia ảnh thành patch</td><td>Vai trò của <code>patch size (P)</code>; công thức số patch $N = (H/P)\times(W/P)$ và độ dài chuỗi đầu vào.</td><td>Ảnh thật được chia thành lưới $14 \times 14 = 196$ patch có đánh số.</td></tr>
-        <tr><td>4. Patch Embedding</td><td>Flatten từng patch $(P^2 \cdot C)$ rồi chiếu tuyến tính về chiều $D$; chứng minh tương đương toán học với <code>nn.Conv2d(3, D, kernel_size=P, stride=P)</code>.</td><td>Bảng + hình theo dõi kích thước tensor thực tế qua <code>conv_proj</code>.</td></tr>
+        <tr><td>3. Chia ảnh thành patch</td><td>Vai trò của <code>patch size (P)</code>; công thức số patch <i>N</i> = (<i>H</i> / <i>P</i>) × (<i>W</i> / <i>P</i>) và độ dài chuỗi đầu vào.</td><td>Ảnh thật được chia thành lưới 14 × 14 = 196 patch có đánh số.</td></tr>
+        <tr><td>4. Patch Embedding</td><td>Flatten từng patch (<i>P</i><sup>2</sup> · <i>C</i>) rồi chiếu tuyến tính về chiều <i>D</i>; chứng minh tương đương toán học với <code>nn.Conv2d(3, D, kernel_size=P, stride=P)</code>.</td><td>Bảng + hình theo dõi kích thước tensor thực tế qua <code>conv_proj</code>.</td></tr>
         <tr><td>5. Vị trí &amp; CLS token</td><td>Self-Attention bất biến hoán vị nên cần Positional Embedding (1D learnable); cách CLS token tổng hợp thông tin toàn ảnh để phân loại.</td><td>Sơ đồ chuỗi 197 token <code>[CLS, p1, ..., p196]</code> cộng vector vị trí trước khi vào Encoder.</td></tr>
-        <tr><td>6. Transformer Encoder</td><td>Multi-Head Self-Attention (MHSA), MLP (Linear → GELU → Linear), LayerNorm và Residual Connection; nhấn mạnh cấu trúc <strong>Pre-LN</strong> trong ViT gốc.</td><td>Sơ đồ chi tiết một Pre-LN Encoder block ($z'_l = \text{MSA}(\text{LN}(z_{l-1})) + z_{l-1}$).</td></tr>
-        <tr><td>7. Self-Attention trên ảnh</td><td>Tương tác cặp giữa mọi patch bất kể khoảng cách không gian; ý nghĩa attention matrix $(197\times 197)$ và vai trò nhiều attention head (12 heads ở ViT-B/16).</td><td>Minh họa bản đồ attention giữa các vùng ảnh từ nhiều head khác nhau.</td></tr>
-        <tr><td>8. Classification Head &amp; Huấn luyện</td><td>Trích biểu diễn CLS sau LayerNorm cuối → lớp Linear ra $C$ logits; hàm mất mát Cross-Entropy; chiến lược Pretraining trên tập rất lớn (ImageNet-21k/JFT-300M) rồi Fine-tuning trên tập mục tiêu.</td><td>Ví dụ phân loại một ảnh kèm phân phối xác suất Top-5 sau Softmax.</td></tr>
+        <tr><td>6. Transformer Encoder</td><td>Multi-Head Self-Attention (MHSA), MLP (Linear → GELU → Linear), LayerNorm và Residual Connection; nhấn mạnh cấu trúc <strong>Pre-LN</strong> trong ViT gốc.</td><td>Sơ đồ chi tiết một Pre-LN Encoder block (<i>z</i>′<sub><i>l</i></sub> = MSA(LN(<i>z</i><sub><i>l</i>−1</sub>)) + <i>z</i><sub><i>l</i>−1</sub>).</td></tr>
+        <tr><td>7. Self-Attention trên ảnh</td><td>Tương tác cặp giữa mọi patch bất kể khoảng cách không gian; ý nghĩa attention matrix (197 × 197) và vai trò nhiều attention head (12 heads ở ViT-B/16).</td><td>Minh họa bản đồ attention giữa các vùng ảnh từ nhiều head khác nhau.</td></tr>
+        <tr><td>8. Classification Head &amp; Huấn luyện</td><td>Trích biểu diễn CLS sau LayerNorm cuối → lớp Linear ra <i>C</i> logits; hàm mất mát Cross-Entropy; chiến lược Pretraining trên tập rất lớn (ImageNet-21k/JFT-300M) rồi Fine-tuning trên tập mục tiêu.</td><td>Ví dụ phân loại một ảnh kèm phân phối xác suất Top-5 sau Softmax.</td></tr>
         <tr><td>9. So sánh ViT và CNN</td><td>Locality, weight sharing, inductive bias, yêu cầu dữ liệu huấn luyện và chi phí tính toán.</td><td>Bảng so sánh cân bằng, <strong>tránh kết luận mô hình nào luôn tốt hơn</strong>.</td></tr>
         <tr><td>10. Demo và phân tích</td><td>Chạy ViT pretrained trên 10–20 ảnh có nhãn, quan sát Top-5, thử che các vùng khác nhau (occlusion) và phân tích ít nhất 3 trường hợp.</td><td>Lưới ảnh kết quả đúng, sai, bảng thay đổi xác suất khi che vùng và nhận xét.</td></tr>
       </tbody>
@@ -160,13 +160,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
       <thead><tr><th>Bước xử lý</th><th>Phép biến đổi</th><th>Kích thước Tensor (bỏ qua batch)</th><th>Có batch <code>B</code></th></tr></thead>
       <tbody>
         <tr><td>Ảnh đầu vào</td><td>Ảnh RGB chuẩn hóa</td><td><code>3 × 224 × 224</code> (224×224 RGB)</td><td><code>[B, 3, 224, 224]</code></td></tr>
-        <tr><td>Số patch</td><td>$N = (224 / 16)^2$</td><td><code>N = 14 × 14 = 196</code> patches</td><td>196 patches / ảnh</td></tr>
-        <tr><td>Flatten mỗi patch</td><td>$16 \times 16 \times 3$</td><td><code>768</code> phần tử / patch</td><td><code>[B, 196, 768]</code></td></tr>
-        <tr><td>Sau Linear Projection</td><td>Chiếu tuyến tính $E \in \mathbb{R}^{768 \times 768}$ (hoặc <code>Conv2d(3, 768, 16, 16)</code>)</td><td><code>196 × 768</code></td><td><code>[B, 196, 768]</code></td></tr>
-        <tr><td>Thêm CLS &amp; Positional Emb</td><td>Nối <code>[CLS]</code> $(1\times 768)$ + cộng $E_{\text{pos}} \in \mathbb{R}^{197\times 768}$</td><td><code>197 × 768</code></td><td><code>[B, 197, 768]</code></td></tr>
-        <tr><td>Sau mỗi Encoder Block (×12)</td><td>Pre-LN → MHSA (12 heads, $d_h=64$) → Residual → Pre-LN → MLP (768→3072→768) → Residual</td><td><code>197 × 768</code></td><td><code>[B, 197, 768]</code></td></tr>
+        <tr><td>Số patch</td><td><i>N</i> = (224 / 16)<sup>2</sup></td><td><code>N = 14 × 14 = 196</code> patches</td><td>196 patches / ảnh</td></tr>
+        <tr><td>Flatten mỗi patch</td><td>16 × 16 × 3</td><td><code>768</code> phần tử / patch</td><td><code>[B, 196, 768]</code></td></tr>
+        <tr><td>Sau Linear Projection</td><td>Chiếu tuyến tính <i>E</i> ∈ ℝ<sup>768 × 768</sup> (hoặc <code>Conv2d(3, 768, 16, 16)</code>)</td><td><code>196 × 768</code></td><td><code>[B, 196, 768]</code></td></tr>
+        <tr><td>Thêm CLS &amp; Positional Emb</td><td>Nối <code>[CLS]</code> (1 × 768) + cộng <i>E</i><sub>pos</sub> ∈ ℝ<sup>197 × 768</sup></td><td><code>197 × 768</code></td><td><code>[B, 197, 768]</code></td></tr>
+        <tr><td>Sau mỗi Encoder Block (×12)</td><td>Pre-LN → MHSA (12 heads, <i>d</i><sub><i>h</i></sub> = 64) → Residual → Pre-LN → MLP (768→3072→768) → Residual</td><td><code>197 × 768</code></td><td><code>[B, 197, 768]</code></td></tr>
         <tr><td>Lấy biểu diễn CLS</td><td>Trích token vị trí <code>0</code> qua LayerNorm cuối</td><td><code>768</code></td><td><code>[B, 768]</code></td></tr>
-        <tr><td>Classification Head ($C$ lớp)</td><td><code>Linear(768, C)</code> (với ImageNet-1K: $C = 1000$)</td><td><code>C logits</code> (1000 logits)</td><td><code>[B, C]</code></td></tr>
+        <tr><td>Classification Head (<i>C</i> lớp)</td><td><code>Linear(768, C)</code> (với ImageNet-1K: <i>C</i> = 1000)</td><td><code>C logits</code> (1000 logits)</td><td><code>[B, C]</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -188,7 +188,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
   </div>
   <div class="callout">
     <strong>Quy luật bậc 4 theo <code>1/P</code></strong>
-    Khi giảm <code>patch size</code> đi 2 lần (ví dụ $32 \to 16$), số patch $N$ tăng gấp <strong>4 lần</strong> ($2^2$), kéo theo ma trận attention $L \times L$ và chi phí tính toán/bộ nhớ của Self-Attention tăng gấp khoảng <strong>16 lần</strong> ($2^4$). Đổi lại, mô hình giữ được chi tiết không gian mịn hơn.
+    Khi giảm <code>patch size</code> đi 2 lần (ví dụ 32 → 16), số patch <i>N</i> tăng gấp <strong>4 lần</strong> (2<sup>2</sup>), kéo theo ma trận attention <i>L</i> × <i>L</i> và chi phí tính toán/bộ nhớ của Self-Attention tăng gấp khoảng <strong>16 lần</strong> (2<sup>4</sup>). Đổi lại, mô hình giữ được chi tiết không gian mịn hơn.
   </div>
 </section>
 
@@ -199,10 +199,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
       <thead><tr><th>Tiêu chí</th><th>CNN (ResNet, VGG, ConvNeXt...)</th><th>Vision Transformer (ViT)</th></tr></thead>
       <tbody>
         <tr><td>Tính cục bộ (Locality)</td><td>Mạnh ở các tầng đầu nhờ kernel cục bộ 3×3 / 5×5; vùng cảm nhận mở rộng dần theo độ sâu.</td><td>Không có tính cục bộ cứng; mỗi patch tương tác trực tiếp với mọi patch khác ngay từ tầng đầu.</td></tr>
-        <tr><td>Chia sẻ trọng số (Weight Sharing)</td><td>Một bộ lọc trượt khắp toàn bộ lưới không gian 2D.</td><td>Chia sẻ trọng số chiếu $W_Q, W_K, W_V$ và MLP theo từng token, nhưng trọng số trộn attention tính động theo nội dung cặp patch.</td></tr>
+        <tr><td>Chia sẻ trọng số (Weight Sharing)</td><td>Một bộ lọc trượt khắp toàn bộ lưới không gian 2D.</td><td>Chia sẻ trọng số chiếu <i>W</i><sub><i>Q</i></sub>, <i>W</i><sub><i>K</i></sub>, <i>W</i><sub><i>V</i></sub> và MLP theo từng token, nhưng trọng số trộn attention tính động theo nội dung cặp patch.</td></tr>
         <tr><td>Inductive Bias</td><td>Cao (locality + translation equivariance) → học hiệu quả ngay cả khi dữ liệu ít đến vừa.</td><td>Thấp hơn nhiều → linh hoạt mô hình hóa quan hệ tầm xa, nhưng dễ học vẹt nếu train từ đầu trên tập nhỏ.</td></tr>
         <tr><td>Dữ liệu huấn luyện</td><td>Hội tụ tốt trên tập vừa/nhỏ (CIFAR-10, ImageNet-1K từ đầu).</td><td>Phát huy ưu thế rõ nhất khi pretrain trên tập rất lớn (ImageNet-21K, JFT-300M) hoặc dùng kỹ thuật regularization/distillation mạnh (DeiT).</td></tr>
-        <tr><td>Chi phí tính toán</td><td>Tuyến tính theo số pixel $O(H \cdot W \cdot k^2)$; dễ triển khai trên phần cứng hạn chế.</td><td>Bậc hai theo số patch $O(N^2 \cdot D)$; tốn bộ nhớ khi ảnh độ phân giải cao hoặc patch size nhỏ.</td></tr>
+        <tr><td>Chi phí tính toán</td><td>Tuyến tính theo số pixel <i>O</i>(<i>H</i> · <i>W</i> · <i>k</i><sup>2</sup>); dễ triển khai trên phần cứng hạn chế.</td><td>Bậc hai theo số patch <i>O</i>(<i>N</i><sup>2</sup> · <i>D</i>); tốn bộ nhớ khi ảnh độ phân giải cao hoặc patch size nhỏ.</td></tr>
       </tbody>
     </table>
   </div>
@@ -212,7 +212,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
   <div class="chapter-title"><span class="part-number">PART 07</span><h2>Thiết kế Demo: Phân loại ảnh bằng ViT Pretrained</h2><p>Quy trình thực nghiệm có kiểm soát trên 10–20 ảnh có nhãn ImageNet-1K.</p></div>
   <div class="cards three">
     <article><span class="small-label">Mô hình chính</span><h4><code>vit_b_16</code></h4><div class="stat">86.6M</div><p>Trọng số <code>ViT_B_16_Weights.IMAGENET1K_V1</code> từ <code>torchvision.models</code> (1000 lớp ImageNet-1K).</p></article>
-    <article><span class="small-label">Bộ ảnh thử nghiệm</span><h4>10–20 ảnh có nhãn</h4><div class="stat">15 ảnh</div><p>Chọn đa dạng lớp ImageNet-1K (động vật, phương tiện, đồ vật, bối cảnh phức tạp/khó), lưu cố định tại <code>.data/course_work/images/</code> + <code>labels.csv</code>.</p></article>
+    <article><span class="small-label">Bộ ảnh thử nghiệm</span><h4>10–20 ảnh có nhãn</h4><div class="stat">15 ảnh</div><p>Chọn đa dạng lớp ImageNet-1K (động vật, phương tiện, đồ vật, bối cảnh phức tạp/khó), lưu cố định tại <code>.data/course_work/images/</code> + <code>manifest.json</code>.</p></article>
     <article><span class="small-label">Đầu ra suy luận</span><h4>Top-5 Predictions</h4><div class="stat">Top-1 / Top-5</div><p>Tiền xử lý đúng <code>weights.transforms()</code> (Resize 256 → CenterCrop 224 → Normalize ImageNet), báo Top-5 xác suất và phân tích mẫu sai.</p></article>
   </div>
 </section>
@@ -246,8 +246,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
     <table>
       <thead><tr><th>Sản phẩm nộp yêu cầu</th><th>Vị trí đích trong repository</th><th>Tiêu chí nghiệm thu</th></tr></thead>
       <tbody>
-        <tr><td>1. Slide trình bày dạng PDF hoặc PPTX</td><td><code>docs/report_html/coursework/vit_slides.html</code> (xuất PDF 16:9) / <code>.pptx</code></td><td>Đủ 10 phần nội dung, ví dụ tính tensor 224×224, bảng ViT vs CNN, kết quả demo thật và trích dẫn nguồn.</td></tr>
-        <tr><td>2. Notebook demo kèm hướng dẫn chạy</td><td><code>src/coursework/notebook/notebook_coursework.ipynb</code> + <code>src/coursework/README.md</code></td><td>Chạy sạch từ đầu đến cuối trên kernel sạch (`allow_errors=False`), không hardcode đường dẫn máy cá nhân.</td></tr>
+        <tr><td>1. Slide trình bày dạng PDF hoặc PPTX</td><td><code>docs/description&amp;report/report/coursework/vit_slides.html</code> (xuất PDF 16:9) / <code>.pptx</code></td><td>Đủ 10 phần nội dung, ví dụ tính tensor 224×224, bảng ViT vs CNN, kết quả demo thật và trích dẫn nguồn.</td></tr>
+        <tr><td>2. Notebook demo kèm hướng dẫn chạy</td><td><code>src/coursework/notebook/notebook_coursework.ipynb</code> + <code>src/coursework/README.md</code></td><td>Chạy sạch từ đầu đến cuối trên kernel sạch (<code>allow_errors=False</code>), không hardcode đường dẫn máy cá nhân.</td></tr>
         <tr><td>3. Ảnh thử nghiệm, kết quả dự đoán &amp; phân tích lỗi</td><td><code>.data/course_work/images/</code> + <code>src/coursework/artifacts/</code></td><td>10–20 ảnh có nhãn chuẩn, bảng Top-5, ít nhất 3 ca che vùng, phân tích mẫu đúng/sai và attention heatmap.</td></tr>
         <tr><td>4. Danh sách tài liệu tham khảo</td><td>Slide cuối + mục cuối Notebook + <code>plan_overview.html</code></td><td>Trích dẫn đầy đủ bài báo gốc, thư viện mã nguồn và nguồn ảnh thử nghiệm.</td></tr>
       </tbody>

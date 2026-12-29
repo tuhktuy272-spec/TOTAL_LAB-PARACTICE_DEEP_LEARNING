@@ -82,7 +82,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
         <tr><td>Dự án</td><td><code>TOTAL_LAB-PARACTICE_DEEP_LEARNING</code> · Coursework</td></tr>
         <tr><td>Đề tài</td><td>Vision Transformer (ViT): Cơ chế xử lý ảnh, theo dõi tensor, so sánh CNN và Demo phân loại + che vùng</td></tr>
         <tr><td>Package mục tiêu</td><td><code>src/coursework/src/coursework_dl/</code></td></tr>
-        <tr><td>Dữ liệu thử nghiệm</td><td><code>.data/course_work/images/</code> + <code>.data/course_work/labels.csv</code> (10–20 ảnh có nhãn ImageNet-1K, chỉ đọc)</td></tr>
+        <tr><td>Dữ liệu thử nghiệm</td><td><code>.data/course_work/images/</code> + <code>.data/course_work/manifest.json</code> (10–20 ảnh có nhãn ImageNet-1K + SHA-256, chỉ đọc)</td></tr>
         <tr><td>Notebook chính thức</td><td><code>src/coursework/notebook/notebook_coursework.ipynb</code></td></tr>
         <tr><td>Đầu ra mỗi lượt chạy</td><td><code>src/coursework/artifacts/runs/&lt;run_id&gt;/</code> (không commit lên Git)</td></tr>
         <tr><td>Quy tắc mã sạch</td><td>0 comment, 0 docstring giải thích, 0 icon/emoji trong toàn bộ mã <code>.py</code>, test, <code>.css</code> và code cell notebook.</td></tr>
@@ -92,9 +92,14 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
 </section>
 
 <section class="chapter" id="sec-01">
-  <div class="chapter-title"><span class="part-number">01</span><h2>Package &amp; Clean Architecture</h2><p>Cấu trúc thư mục TO-BE gọn, tự chứa và dễ kiểm thử offline.</p></div>
+  <div class="chapter-title"><span class="part-number">01</span><h2>Package &amp; Clean Architecture (4 tầng)</h2><p>Cấu trúc 4 tầng Clean Architecture đồng bộ với <code>ADR-CW-TRAIN-001</code> và <code>src/coursework/README.md</code>.</p></div>
   <pre class="tree"><code>src/coursework/
 ├── README.md
+├── pyproject.toml
+├── commons/
+│   ├── schemas/                  # JSON schemas cho manifest &amp; metrics
+│   └── templates/                # HTML/CSS report templates
+├── artifacts/                    # runs/&lt;run_id&gt;/ (gitignored)
 ├── __tests__/
 │   └── test_coursework_flow.py
 ├── notebook/
@@ -110,38 +115,48 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
     │       └── test_config.py
     ├── coursework_dl/
     │   ├── __init__.py
-    │   ├── data.py               # Đọc 10–20 ảnh + labels.csv + kiểm kê SHA-256
-    │   ├── patch_math.py         # Minh họa chia patch, Flatten+Linear vs Conv2d, độ phức tạp O(N^2)
-    │   ├── vit_inspector.py      # Nạp vit_b_16, forward hooks theo dõi tensor 224->196->197->768->1000
-    │   ├── cnn_baseline.py       # Nạp resnet50 cùng tập ảnh để đối chiếu khách quan ViT vs CNN
-    │   ├── occlusion.py          # Che vùng (background / key-part / half) &amp; đo delta xác suất Top-5
-    │   ├── attention.py          # Trích attention weights từng tầng &amp; Attention Rollout
-    │   ├── figures.py            # Vẽ lưới patch, Top-5 bars, occlusion comparison, attention overlay
-    │   ├── html_visualize/       # tables.py + theme.css (.cw-table)
-    │   └── export.py             # Quản lý artifacts/runs/&lt;run_id&gt;/, manifest.json, CSV, PNG
+    │   ├── domain/               # Hợp đồng dữ liệu &amp; toán học thuần (stdlib only)
+    │   │   ├── contracts.py      # ImageSample, PredictionTopK, OcclusionCase, TensorShapeStep, RunManifest
+    │   │   └── patch_math.py     # Công thức số patch N, chuỗi L=N+1, bảng chi phí O(L²·D)
+    │   ├── application/          # Use cases &amp; ports (chỉ phụ thuộc domain)
+    │   │   ├── ports.py          # VisionModelPort, AttentionExtractorPort, RunStorePort
+    │   │   ├── patch_verify.py   # Kiểm chứng Flatten+Linear == Conv2d(kernel=P, stride=P)
+    │   │   ├── inference.py      # Suy luận pretrained ViT-B/16 &amp; đối chiếu ResNet-50
+    │   │   └── occlusion.py      # Thí nghiệm che vùng có kiểm soát (≥ 3 ca, ΔP)
+    │   ├── infrastructure/       # Adapters thực tế (PyTorch, Torchvision, I/O)
+    │   │   ├── data_loader.py    # Đọc 10–20 ảnh + manifest.json + kiểm tra SHA-256
+    │   │   ├── vit_adapter.py    # vit_b_16 + forward hooks theo dõi tensor 224→196→197→768→1000
+    │   │   ├── cnn_adapter.py    # resnet50 baseline trên cùng tập ảnh &amp; thiết bị
+    │   │   ├── attention.py      # Trích attention weights 12 tầng &amp; Attention Rollout
+    │   │   └── run_store.py      # Lưu nguyên tử artifacts/runs/&lt;run_id&gt;/ (manifest, CSV, PNG)
+    │   └── presentation/         # Giao diện người dùng &amp; trực quan hóa
+    │       ├── notebook_api.py   # API mỏng cho notebook_coursework.ipynb
+    │       ├── figures.py        # Lưới patch, Top-5 bars, occlusion comparison, attention overlay
+    │       └── html_visualize/   # tables.py + theme.css (.cw-table)
     └── __tests__/
-        ├── test_data.py
-        ├── test_patch_math.py
-        ├── test_vit_inspector.py
+        ├── test_domain.py
+        ├── test_patch_verify.py
+        ├── test_vit_adapter.py
         ├── test_occlusion.py
         ├── test_attention.py
         ├── test_visuals.py
-        └── test_export.py</code></pre>
+        └── test_run_store.py</code></pre>
 </section>
 
 <section class="chapter" id="sec-02">
-  <div class="chapter-title"><span class="part-number">02</span><h2>Module &amp; API Specification</h2><p>Hợp đồng vào → ra của từng module cốt lõi.</p></div>
+  <div class="chapter-title"><span class="part-number">02</span><h2>Module &amp; API Specification</h2><p>Hợp đồng vào → ra theo đúng 4 tầng Clean Architecture.</p></div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Module</th><th>Hàm / Lớp chính</th><th>Hợp đồng kỹ thuật</th></tr></thead>
+      <thead><tr><th>Tầng / Module</th><th>Hàm / Lớp chính</th><th>Hợp đồng kỹ thuật</th></tr></thead>
       <tbody>
         <tr><td><code>config/paths.py</code></td><td><code>data_root()</code>, <code>output_root()</code></td><td>Đọc <code>DL_CW_DATA_DIR</code> / <code>DL_CW_OUTPUT_ROOT</code> lúc gọi; bắt buộc đường dẫn tuyệt đối khi override.</td></tr>
-        <tr><td><code>data.py</code></td><td><code>load_eval_catalog(data_dir)</code>, <code>inventory_data_dir(data_dir)</code></td><td>Đọc <code>labels.csv</code> gồm <code>image_rel, true_class_id, true_class_name, source_url, license, difficulty</code>; kiểm tra ảnh tồn tại, RGB 8-bit, băm SHA-256.</td></tr>
-        <tr><td><code>patch_math.py</code></td><td><code>split_into_patches(img, patch_size)</code>, <code>verify_conv_linear_equivalence(x, patch_size, embed_dim)</code>, <code>attention_cost_table(img_size, patch_sizes)</code></td><td>Chứng minh <code>Flatten + Linear</code> trùng khớp <code>Conv2d(3, 768, 16, 16)</code> trong sai số <code>1e-5</code>; tính chính xác bảng chi phí $O((N+1)^2)$.</td></tr>
-        <tr><td><code>vit_inspector.py</code></td><td><code>load_vit_b16(pretrained=True)</code>, <code>trace_vit_shapes(model, x)</code>, <code>predict_topk(model, transform, pil_img, class_names, k=5)</code></td><td>Gắn forward hook xác nhận đúng chuỗi shape <code>[B,3,224,224] → [B,768,14,14] → [B,196,768] → [B,197,768] → [B,768] → [B,1000]</code> và trả Top-5 dự đoán.</td></tr>
-        <tr><td><code>cnn_baseline.py</code></td><td><code>load_resnet50(pretrained=True)</code>, <code>compare_vit_vs_cnn(images, vit_model, cnn_model, device)</code></td><td>Đo Top-1, Top-5, số tham số và latency trung vị (<code>ms/ảnh</code>) trên cùng 10–20 ảnh và cùng phần cứng.</td></tr>
-        <tr><td><code>occlusion.py</code></td><td><code>apply_box_mask(img_rgb, box_frac, fill_rgb)</code>, <code>run_occlusion_cases(model, transform, pil_img, cases, class_names)</code></td><td>Chạy tối thiểu 3 kịch bản (<code>background</code>, <code>key_part</code>, <code>half_subject</code>), trả bảng thay đổi Top-1, xác suất lớp đúng ($\Delta p$) và nhãn mới.</td></tr>
-        <tr><td><code>attention.py</code></td><td><code>extract_vit_attention_maps(model, x)</code>, <code>compute_attention_rollout(attn_list)</code></td><td>Thu ma trận attention <code>[B, 12, 197, 197]</code> ở từng tầng Encoder, tính rollout từ <code>[CLS]</code> sang lưới <code>14×14</code> rồi phóng lên <code>224×224</code> để phủ lên ảnh gốc.</td></tr>
+        <tr><td><code>domain/contracts.py</code> &amp; <code>patch_math.py</code></td><td><code>ImageSample</code>, <code>PredictionTopK</code>, <code>OcclusionCase</code>, <code>TensorShapeStep</code>, <code>attention_cost_table()</code></td><td>Thuần thư viện chuẩn; tính chính xác số patch <i>N</i> = (<i>H</i>/<i>P</i>)(<i>W</i>/<i>P</i>), chuỗi <i>L</i> = <i>N</i> + 1 và chi phí <i>O</i>(<i>L</i><sup>2</sup> · <i>D</i>).</td></tr>
+        <tr><td><code>application/patch_verify.py</code></td><td><code>split_into_patches()</code>, <code>verify_conv_linear_equivalence()</code></td><td>Chứng minh <code>Flatten + Linear</code> trùng khớp <code>Conv2d(3, 768, 16, 16)</code> trong sai số <code>1e-5</code>.</td></tr>
+        <tr><td><code>application/inference.py</code> &amp; <code>occlusion.py</code></td><td><code>run_pretrained_inference()</code>, <code>run_vit_vs_cnn_benchmark()</code>, <code>run_occlusion_study()</code></td><td>Điều phối suy luận Top-5 trên cùng 10–20 ảnh, chạy tối thiểu 3 kịch bản che vùng (<code>background</code>, <code>key_part</code>, <code>half_subject</code>) và đo Δ<i>p</i>.</td></tr>
+        <tr><td><code>infrastructure/data_loader.py</code></td><td><code>load_eval_manifest(data_dir)</code>, <code>inventory_data_dir(data_dir)</code></td><td>Đọc <code>manifest.json</code> gồm <code>image_rel</code>, <code>true_class_id</code>, <code>true_class_name</code>, <code>source_url</code>, <code>license</code>, <code>difficulty</code>, <code>sha256</code>; kiểm tra ảnh tồn tại &amp; RGB 8-bit.</td></tr>
+        <tr><td><code>infrastructure/vit_adapter.py</code> &amp; <code>cnn_adapter.py</code></td><td><code>load_vit_b16()</code>, <code>trace_vit_shapes()</code>, <code>load_resnet50()</code></td><td>Gắn forward hook xác nhận chuỗi <code>[B,3,224,224] → [B,768,14,14] → [B,196,768] → [B,197,768] → [B,768] → [B,1000]</code>; đo Top-1, Top-5, số tham số &amp; latency trung vị.</td></tr>
+        <tr><td><code>infrastructure/attention.py</code> &amp; <code>run_store.py</code></td><td><code>extract_vit_attention_maps()</code>, <code>compute_attention_rollout()</code>, <code>RunStore</code></td><td>Thu ma trận attention <code>[B, 12, 197, 197]</code>, tính Attention Rollout lên lưới <code>14×14 → 224×224</code> và lưu nguyên tử vào <code>artifacts/runs/&lt;run_id&gt;/</code>.</td></tr>
+        <tr><td><code>presentation/notebook_api.py</code> &amp; <code>figures.py</code></td><td><code>run_demo_pipeline()</code>, <code>plot_patch_grid()</code>, <code>plot_occlusion_grid()</code>, <code>plot_attention_overlay()</code></td><td>Lớp bọc mỏng cho <code>notebook_coursework.ipynb</code>, sinh biểu đồ Matplotlib và bảng HTML chuẩn <code>.cw-table</code>.</td></tr>
       </tbody>
     </table>
   </div>
@@ -149,27 +164,27 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
 
 <section class="chapter" id="sec-03">
   <div class="chapter-title"><span class="part-number">03</span><h2>Bộ dữ liệu 10–20 ảnh &amp; Metadata nguồn</h2><p>Bảo đảm nhãn chuẩn khớp 1000 lớp ImageNet-1K và có nguồn trích dẫn hợp lệ.</p></div>
-  <p>Tập dữ liệu thử nghiệm gồm <strong>15 ảnh RGB</strong> (nằm trong khoảng 10–20 ảnh yêu cầu), chọn từ nguồn mở có giấy phép rõ ràng (Wikimedia Commons / Unsplash CC0 / ảnh mẫu công khai) bao phủ cả trường hợp dễ và khó (góc chụp lạ, nhiều vật thể, nền rối, che khuất một phần). Mỗi ảnh có dòng khai báo trong <code>.data/course_work/labels.csv</code> gồm <code>true_class_id</code> (0..999 theo <code>ViT_B_16_Weights.IMAGENET1K_V1.meta["categories"]</code>) và <code>source_url</code> để trích dẫn đầy đủ trong báo cáo.</p>
+  <p>Tập dữ liệu thử nghiệm gồm <strong>15 ảnh RGB</strong> (nằm trong khoảng 10–20 ảnh yêu cầu), chọn từ nguồn mở có giấy phép rõ ràng (Wikimedia Commons / Unsplash CC0 / ảnh mẫu công khai) bao phủ cả trường hợp dễ và khó (góc chụp lạ, nhiều vật thể, nền rối, che khuất một phần). Mỗi ảnh được đóng băng trong <code>.data/course_work/manifest.json</code> gồm <code>true_class_id</code> (0..999 theo <code>ViT_B_16_Weights.IMAGENET1K_V1.meta["categories"]</code>), <code>source_url</code>, <code>license</code> và mã băm <code>sha256</code> để trích dẫn đầy đủ và chống chỉnh sửa sau khi xem kết quả.</p>
 </section>
 
 <section class="chapter" id="sec-04">
   <div class="chapter-title"><span class="part-number">04</span><h2>Tensor Tracer &amp; Chứng minh tương đương Patch Embedding</h2><p>Biến bảng tính toán lý thuyết thành kiểm chứng chạy thật bằng code.</p></div>
-  <p>Module <code>patch_math.py</code> thực hiện song song hai phép toán trên cùng tensor <code>[1, 3, 224, 224]</code>: (1) cắt tay thành 196 patch <code>16×16×3</code>, duỗi phẳng thành <code>[1, 196, 768]</code> rồi nhân ma trận <code>nn.Linear(768, 768)</code>; (2) đưa qua <code>nn.Conv2d(3, 768, kernel_size=16, stride=16)</code> có cùng bộ trọng số đã reshape. Khẳng định <code>torch.allclose(out_linear, out_conv, atol=1e-5)</code> đạt <code>True</code>.</p>
+  <p>Module <code>application/patch_verify.py</code> thực hiện song song hai phép toán trên cùng tensor <code>[1, 3, 224, 224]</code>: (1) cắt tay thành 196 patch <code>16×16×3</code>, duỗi phẳng thành <code>[1, 196, 768]</code> rồi nhân ma trận <code>nn.Linear(768, 768)</code>; (2) đưa qua <code>nn.Conv2d(3, 768, kernel_size=16, stride=16)</code> có cùng bộ trọng số đã reshape. Khẳng định <code>torch.allclose(out_linear, out_conv, atol=1e-5)</code> đạt <code>True</code>.</p>
 </section>
 
 <section class="chapter" id="sec-05">
   <div class="chapter-title"><span class="part-number">05</span><h2>Suy luận ViT Pretrained &amp; Đối chiếu CNN Baseline</h2><p>Chạy cùng bộ ảnh trên <code>vit_b_16</code> và <code>resnet50</code> để lấy số liệu so sánh khách quan.</p></div>
-  <p>Tiền xử lý mỗi mô hình bằng đúng <code>weights.transforms()</code> đi kèm trọng số chính thức. Đo đồng thời Top-1 Accuracy, Top-5 Accuracy, độ tự tin trung bình, tổng số tham số và độ trễ suy luận trung vị (`ms/ảnh`, warmup 3 lần + đo 10 lần bằng <code>time.perf_counter_ns()</code>). Ghi rõ các ảnh mà ViT đúng nhưng ResNet sai (và ngược lại) để phân tích công bằng.</p>
+  <p>Tiền xử lý mỗi mô hình bằng đúng <code>weights.transforms()</code> đi kèm trọng số chính thức. Đo đồng thời Top-1 Accuracy, Top-5 Accuracy, độ tự tin trung bình, tổng số tham số và độ trễ suy luận trung vị (<code>ms/ảnh</code>, warmup 3 lần + đo 10 lần bằng <code>time.perf_counter_ns()</code>). Ghi rõ các ảnh mà ViT đúng nhưng ResNet sai (và ngược lại) để phân tích công bằng.</p>
 </section>
 
 <section class="chapter" id="sec-06">
   <div class="chapter-title"><span class="part-number">06</span><h2>Quy trình Thí nghiệm Che vùng (Occlusion Sensitivity)</h2><p>Phân tích tối thiểu 3 trường hợp trên các ảnh đại diện.</p></div>
-  <p>Với mỗi ảnh được chọn để phân tích sâu (tối thiểu 3 ảnh, mỗi ảnh 3 vùng che: nền, bộ phận đặc trưng chính, một nửa chủ thể), tạo bản sao đã che bằng màu xám trung bình ImageNet <code>(124, 116, 104)</code> để tránh tạo cạnh đen gắt giả tạo, chạy lại <code>vit_b_16</code> và xuất lưới 4 cột (<code>Gốc | Che nền | Che đặc trưng | Che 50%</code>) kèm thanh xác suất Top-5 và độ sụt giảm $\Delta p$.</p>
+  <p>Với mỗi ảnh được chọn để phân tích sâu (tối thiểu 3 ảnh, mỗi ảnh 3 vùng che: nền, bộ phận đặc trưng chính, một nửa chủ thể), tạo bản sao đã che bằng màu xám trung bình ImageNet <code>(124, 116, 104)</code> để tránh tạo cạnh đen gắt giả tạo, chạy lại <code>vit_b_16</code> và xuất lưới 4 cột (<code>Gốc | Che nền | Che đặc trưng | Che 50%</code>) kèm thanh xác suất Top-5 và độ sụt giảm Δ<i>p</i>.</p>
 </section>
 
 <section class="chapter" id="sec-07">
   <div class="chapter-title"><span class="part-number">07</span><h2>Attention Heatmap &amp; Lưu ý diễn giải khoa học</h2><p>Trích xuất Attention Rollout và kiểm chứng đối chiếu với Occlusion.</p></div>
-  <p>Cài đặt hook trên <code>nn.MultiheadAttention</code> của cả 12 tầng Encoder (đặt <code>need_weights=True, average_attn_weights=False</code>) để thu ma trận <code>[B, 12, 197, 197]</code>. Tính trung bình qua các head, cộng ma trận đơn vị $I$ (đại diện cho kết nối residual) rồi nhân dồn qua 12 tầng theo Abnar &amp; Zuidema (2020). Luôn hiển thị kèm hộp giải thích tường minh rằng <strong>attention heatmap không tự động là bằng chứng giải thích đầy đủ quyết định của mô hình</strong> và đối chiếu chéo với kết quả che vùng ở Mục 06.</p>
+  <p>Cài đặt hook trên <code>nn.MultiheadAttention</code> của cả 12 tầng Encoder (đặt <code>need_weights=True, average_attn_weights=False</code>) để thu ma trận <code>[B, 12, 197, 197]</code>. Tính trung bình qua các head, cộng ma trận đơn vị <i>I</i> (đại diện cho kết nối residual) rồi nhân dồn qua 12 tầng theo Abnar &amp; Zuidema (2020). Luôn hiển thị kèm hộp giải thích tường minh rằng <strong>attention heatmap không tự động là bằng chứng giải thích đầy đủ quyết định của mô hình</strong> và đối chiếu chéo với kết quả che vùng ở Mục 06.</p>
 </section>
 
 <section class="chapter" id="sec-08">
@@ -180,9 +195,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
       <tbody>
         <tr><td><code>manifest.json</code></td><td><code>artifacts/runs/&lt;run_id&gt;/manifest.json</code></td><td>Môi trường, phiên bản PyTorch, danh sách ảnh + SHA-256, kết quả Top-1/Top-5, trạng thái kiểm tra</td></tr>
         <tr><td><code>predictions_top5.csv</code></td><td><code>artifacts/runs/&lt;run_id&gt;/predictions_top5.csv</code></td><td>Top-5 nhãn và xác suất của <code>vit_b_16</code> và <code>resnet50</code> cho từng ảnh</td></tr>
-        <tr><td><code>occlusion_results.csv</code></td><td><code>artifacts/runs/&lt;run_id&gt;/occlusion_results.csv</code></td><td>Xác suất lớp đúng trước/sau che vùng, $\Delta p$, nhãn Top-1 mới cho tối thiểu 3 trường hợp</td></tr>
-        <tr><td><code>figures/*.png</code></td><td><code>artifacts/runs/&lt;run_id&gt;/figures/</code></td><td>Lưới patch 14×14, biểu đồ chi phí $O(N^2)$, Top-5 đúng/sai, lưới occlusion, attention rollout</td></tr>
-        <tr><td>Slide báo cáo</td><td><code>docs/report_html/coursework/vit_slides.html</code></td><td>Slide 16:9 tự chứa (nhúng Base64 ảnh thật) đủ 10 phần nội dung + xuất PDF trình bày</td></tr>
+        <tr><td><code>occlusion_results.csv</code></td><td><code>artifacts/runs/&lt;run_id&gt;/occlusion_results.csv</code></td><td>Xác suất lớp đúng trước/sau che vùng, Δ<i>p</i>, nhãn Top-1 mới cho tối thiểu 3 trường hợp</td></tr>
+        <tr><td><code>figures/*.png</code></td><td><code>artifacts/runs/&lt;run_id&gt;/figures/</code></td><td>Lưới patch 14×14, biểu đồ chi phí <i>O</i>(<i>N</i><sup>2</sup>), Top-5 đúng/sai, lưới occlusion, attention rollout</td></tr>
+        <tr><td>Slide báo cáo</td><td><code>docs/description&amp;report/report/coursework/vit_slides.html</code></td><td>Slide 16:9 tự chứa (nhúng Base64 ảnh thật) đủ 10 phần nội dung + xuất PDF trình bày</td></tr>
       </tbody>
     </table>
   </div>
@@ -194,11 +209,11 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#edf2f7;color:
     <table>
       <thead><tr><th>Bước WBS</th><th>Hạng mục</th><th>Kiểm chứng bắt buộc</th></tr></thead>
       <tbody>
-        <tr><td>CW-00</td><td>Chuẩn bị 10–20 ảnh + <code>labels.csv</code> trong <code>.data/course_work/</code></td><td>Kiểm tra toàn bộ ID nhãn thuộc <code>0..999</code>, ảnh RGB hợp lệ, băm SHA-256</td></tr>
-        <tr><td>CW-01</td><td>Triển khai <code>config/</code>, <code>data.py</code>, <code>patch_math.py</code> + unit tests</td><td>Chứng minh <code>Flatten+Linear == Conv2d</code> sai số <code>&lt; 1e-5</code>, bảng chi phí <code>P=32/16/8</code></td></tr>
-        <tr><td>CW-02</td><td>Triển khai <code>vit_inspector.py</code>, <code>cnn_baseline.py</code> + unit tests</td><td>Xác nhận đúng chuỗi shape <code>[B,3,224,224] → [B,197,768] → [B,1000]</code> với <code>pretrained=False</code></td></tr>
-        <tr><td>CW-03</td><td>Triển khai <code>occlusion.py</code>, <code>attention.py</code>, <code>figures.py</code>, <code>export.py</code></td><td>Kiểm tra mask đúng tọa độ, rollout ra <code>[H, W]</code> trong <code>[0, 1]</code>, xuất artifact an toàn</td></tr>
-        <tr><td>CW-04</td><td>Ghép <code>notebook_coursework.ipynb</code> + <code>test_notebook.py</code> + <code>test_run_notebook.py</code></td><td>0 comment/0 docstring/0 icon; chạy sạch trên kernel mới và chạy thật trên 10–20 ảnh</td></tr>
+        <tr><td>CW-00</td><td>Khóa <code>plan_overview.html</code>, <code>plan_detail.html</code>, <code>ADR-CW-TRAIN-001</code>, Audit &amp; <code>pipeline_21_steps.md</code></td><td>Đủ 10 phần lý thuyết, 6 yêu cầu bắt buộc, 4 sản phẩm nộp, đồng bộ kiến trúc 4 tầng Clean Architecture</td></tr>
+        <tr><td>CW-01</td><td>Chuẩn bị 10–20 ảnh RGB + <code>.data/course_work/manifest.json</code></td><td>Kiểm tra toàn bộ ID nhãn thuộc <code>0..999</code>, ảnh RGB hợp lệ, băm SHA-256, không trùng lặp</td></tr>
+        <tr><td>CW-02</td><td>Triển khai core 4 tầng <code>coursework_dl</code> (<code>domain</code>, <code>application</code>, <code>infrastructure</code>, <code>presentation</code>) + unit tests offline</td><td>Chứng minh <code>Flatten+Linear == Conv2d</code> sai số <code>&lt; 1e-5</code>, tensor trace khớp <code>224→196→197→768→1000</code> với <code>pretrained=False</code></td></tr>
+        <tr><td>CW-03</td><td>Chạy thực nghiệm thật <code>ViT-B/16</code> vs <code>ResNet-50</code> + Occlusion (≥ 3 ca) + Attention Rollout</td><td>Xuất đủ <code>manifest.json</code>, <code>predictions_top5.csv</code>, <code>occlusion_results.csv</code>, <code>figures/*.png</code> từ lần chạy thật</td></tr>
+        <tr><td>CW-04</td><td>Ghép <code>notebook_coursework.ipynb</code> + <code>test_notebook.py</code> + <code>test_run_notebook.py</code></td><td>0 comment/0 docstring/0 icon; chạy sạch đầu-cuối trên kernel sạch không lỗi</td></tr>
         <tr><td>CW-05</td><td>Tổng hợp Slide 16:9 (đủ 10 phần + trích dẫn) và cập nhật <code>docs/pipeline_21_steps.md</code></td><td>Nghiệm thu đủ 4 sản phẩm nộp, 100% số liệu trích từ lần chạy thật</td></tr>
       </tbody>
     </table>
