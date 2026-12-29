@@ -181,7 +181,7 @@ pytest -q --import-mode=importlib lab_1</code></pre>
 
 <ul>
   <li>🧪 Áp dụng Data Augmentation (RandomHorizontalFlip, RandomCrop) và Learning Rate Scheduler (CosineAnnealingLR).</li>
-  <li>📐 Chuyển sang kiến trúc CNN (Lab 4) để khai thác đặc trưng không gian 2D của ảnh 28 × 28.</li>
+  <li>📐 Chuyển sang kiến trúc CNN (ResNet/VGG/DenseNet ở Lab 2 hoặc CNN tự dựng) để khai thác đặc trưng không gian 2D của ảnh 28 × 28.</li>
 </ul>
 
 <hr />

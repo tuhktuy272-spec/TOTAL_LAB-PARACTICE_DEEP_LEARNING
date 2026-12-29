@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/pytest-4--Layer%20Tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="pytest" />
 </p>
 
-<p align="center"><strong>Lab 1–5 · Coursework · Presentation · Shared Libraries · Agent Governance</strong></p>
+<p align="center"><strong>Lab 1–3 · Coursework · Presentation · Shared Libraries · Agent Governance</strong></p>
 
 <hr />
 
@@ -32,10 +32,8 @@
     <tr><td>1</td><td><strong>Lab 1</strong> (Chương 2 · ANNs)</td><td>Phân loại ảnh FashionMNIST bằng MLP với PyTorch (Tensor, DataLoader, Autograd, Save/Load, thử nghiệm kiến trúc).</td><td>Completed</td></tr>
     <tr><td>2</td><td><strong>Lab 2</strong> (Chương 3 · DNNs)</td><td>Kiến trúc có sẵn từ <code>torchvision.models</code> (ResNet, VGG, DenseNet), Transfer Learning, Fine-tuning &amp; TensorBoard trên CIFAR-10.</td><td>Plan ready</td></tr>
     <tr><td>3</td><td><strong>Lab 3</strong> (Chương 4 · Fine-tune)</td><td>Hugging Face Transformers (Sentiment Analysis &amp; Fine-tune phân loại văn bản nhị phân) + khảo sát Optimizer, LR Scheduler, Gradient Clipping.</td><td>Plan ready</td></tr>
-    <tr><td>4</td><td><strong>Lab 4</strong> (Chương 5 · CNNs)</td><td>Tự dựng CNN phân loại ảnh CIFAR-10 &amp; Phát hiện vật thể (Object Detection với YOLOv8 / Faster R-CNN, IoU/GIoU/DIoU/CIoU, Focal Loss, NMS, mAP).</td><td>Plan ready</td></tr>
-    <tr><td>5</td><td><strong>Lab 5</strong> (Chương 6 · RNNs)</td><td>Biểu diễn chuỗi (Integer, One-Hot, Embedding, Padding/Truncation) &amp; so sánh Vanilla RNN, LSTM, GRU, BiLSTM + minh họa <code>char-rnn</code>.</td><td>Plan ready</td></tr>
-    <tr><td>6</td><td><strong>Coursework</strong></td><td><strong>Vision Transformer (ViT)</strong>: Cơ chế Patch/Positional Embedding &amp; CLS token, theo dõi tensor 224×224, so sánh ViT vs CNN, demo pretrained ViT-B/16 (10–20 ảnh, Top-5, Occlusion ≥ 3 ca, Attention Rollout) theo chuẩn 21 bước ML.</td><td>Plan ready</td></tr>
-    <tr><td>7</td><td><strong>Presentation</strong></td><td>Tài liệu và mã nguồn trình bày môn học.</td><td>Scaffolded</td></tr>
+    <tr><td>4</td><td><strong>Coursework</strong></td><td><strong>Vision Transformer (ViT)</strong>: Cơ chế Patch/Positional Embedding &amp; CLS token, theo dõi tensor 224×224, so sánh ViT vs CNN, demo pretrained ViT-B/16 (10–20 ảnh, Top-5, Occlusion ≥ 3 ca, Attention Rollout) theo chuẩn 21 bước ML.</td><td>Plan ready</td></tr>
+    <tr><td>5</td><td><strong>Presentation</strong></td><td>Tài liệu và mã nguồn trình bày môn học.</td><td>Scaffolded</td></tr>
   </tbody>
 </table>
 
@@ -50,8 +48,8 @@
 ├── .agents/                          Quy tắc &amp; template cho AI agent
 ├── docs/
 │   ├── plan/
-│   │   ├── plan_overview/lab/lab1..lab5/
-│   │   ├── plan_detail/lab/lab1..lab5/
+│   │   ├── plan_overview/lab/lab1..lab3/
+│   │   ├── plan_detail/lab/lab1..lab3/
 │   │   ├── plan_before_process/
 │   │   └── plan_to_refactor&amp;fix/
 │   ├── rule_for_human&amp;AI/
@@ -62,7 +60,7 @@
 │   ├── bugs/
 │   └── save_log_agents/
 ├── src/
-│   ├── lab/ (lab_1 .. lab_5, commons)
+│   ├── lab/ (lab_1 .. lab_3, commons)
 │   ├── coursework/
 │   └── presentation/
 ├── libs/shared/

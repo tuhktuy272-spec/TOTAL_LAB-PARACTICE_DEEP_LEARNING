@@ -68,7 +68,7 @@ flowchart TD
 | `src/figures.py`, `src/html_visualize/` | `matplotlib`, `numpy`, `html`, thư viện chuẩn | Chỉ trả `Figure` hoặc chuỗi HTML đã escape (`.lab2-table`). Không tính lại metrics. |
 | `src/export.py` | Thư viện chuẩn, `json`, `csv`, `torch`, `PIL` | Tạo `output/<run_id>/`, chặn ghi vào `.data`/`src`, ghi và đọc lại kiểm chứng. Không gọi vòng huấn luyện. |
 
-**Quy tắc trình bày bắt buộc.** Toàn bộ tệp `.py`, mã kiểm thử, cell code notebook và `.css` đều **không có chú thích (comment), docstring giải thích hay icon/emoji**. Lời giải thích đặt ở Markdown trong notebook và README. **Không import chéo** giữa `lab_2` với `lab_1`, `lab_3..lab_5` hay `coursework`.
+**Quy tắc trình bày bắt buộc.** Toàn bộ tệp `.py`, mã kiểm thử, cell code notebook và `.css` đều **không có chú thích (comment), docstring giải thích hay icon/emoji**. Lời giải thích đặt ở Markdown trong notebook và README. **Không import chéo** giữa `lab_2` với các bài lab khác (`lab_1`, `lab_3`, ...) hay `coursework`.
 
 <a id="files"></a>
 

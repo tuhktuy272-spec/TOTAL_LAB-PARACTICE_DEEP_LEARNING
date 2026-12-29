@@ -16,11 +16,11 @@
 
 <h2>📌 Bối cảnh &amp; mục đích</h2>
 
-<p><strong>Bối cảnh.</strong> Lab 1 là bài thực hành đầu tiên được triển khai trong workstream Deep Learning (Chương 2 · Mạng nơ-ron nhân tạo), nên kiến trúc của nó trở thành khuôn mẫu cho Lab 2–5. Cần một bản ghi kiến trúc as-built tách khỏi plan thiết kế, để người đọc sau tra cứu độc lập mà không phải đọc lại toàn bộ plan.</p>
+<p><strong>Bối cảnh.</strong> Lab 1 là bài thực hành đầu tiên được triển khai trong workstream Deep Learning (Chương 2 · Mạng nơ-ron nhân tạo), nên kiến trúc của nó trở thành khuôn mẫu cho các bài lab tiếp theo. Cần một bản ghi kiến trúc as-built tách khỏi plan thiết kế, để người đọc sau tra cứu độc lập mà không phải đọc lại toàn bộ plan.</p>
 
 <p><strong>Mục đích.</strong> Mô tả chính xác những gì đang có trong source: ranh giới package, trách nhiệm từng module, luồng dữ liệu, quy ước dữ liệu và cách kiểm thử chứng minh kiến trúc.</p>
 
-<p><strong>Phạm vi.</strong> Chỉ <code>src/lab/lab_1</code>. Không mô tả Lab 2–5, coursework hay hạ tầng repo.</p>
+<p><strong>Phạm vi.</strong> Chỉ <code>src/lab/lab_1</code>. Không mô tả các bài lab khác, coursework hay hạ tầng repo.</p>
 
 <hr />
 
@@ -208,7 +208,7 @@ pytest -q --import-mode=importlib lab_1</code></pre>
 
 <ul>
   <li>Chạy thực nghiệm chính trên CPU (<code>PyTorch 2.16.0+cpu</code>); chưa benchmark thời gian huấn luyện trên GPU CUDA.</li>
-  <li>Kiến trúc MLP phẳng (<code>784 → 256 → 128 → 10</code>) không khai thác cấu trúc không gian 2D nên vẫn nhầm lẫn giữa các lớp áo gần giống nhau (<code>Shirt</code>, <code>T-shirt/top</code>, <code>Pullover</code>, <code>Coat</code>) — sẽ cải thiện bằng CNN ở Lab 4.</li>
+  <li>Kiến trúc MLP phẳng (<code>784 → 256 → 128 → 10</code>) không khai thác cấu trúc không gian 2D nên vẫn nhầm lẫn giữa các lớp áo gần giống nhau (<code>Shirt</code>, <code>T-shirt/top</code>, <code>Pullover</code>, <code>Coat</code>) — hướng cải thiện tự nhiên là dùng kiến trúc CNN.</li>
   <li>Mới xác minh trên Windows 11 x64 với Python 3.14.3.</li>
 </ul>
 
