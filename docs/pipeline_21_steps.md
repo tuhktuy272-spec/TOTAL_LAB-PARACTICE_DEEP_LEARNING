@@ -1,6 +1,6 @@
 # Pipeline 21 Bước · Coursework: Vision Transformer (ViT)
 
-> **Phạm vi áp dụng:** Chỉ áp dụng cho **Coursework môn Deep Learning — Đề tài: Vision Transformer (ViT)** theo chỉ đạo của nhóm (không áp dụng cho Lab 1–5).
+> **Phạm vi áp dụng:** Chỉ áp dụng cho **Coursework môn Deep Learning — Đề tài: Vision Transformer (ViT)** theo chỉ đạo của nhóm (không áp dụng cho các bài Lab).
 > **Bản chất đề tài:** Giải thích cách Transformer xử lý hình ảnh, theo dõi kích thước tensor từ ảnh RGB `(224×224)` đến `C logits`, phân biệt ViT với CNN (ResNet-50), và thực hiện **Demo phân loại ảnh bằng ViT pretrained (`vit_b_16`, ImageNet-1K)** trên **10–20 ảnh** có nhãn, kèm thử nghiệm **che khuất vùng ảnh (occlusion)** (phân tích tối thiểu 3 trường hợp) và **Attention Rollout** (kèm cảnh báo lý thuyết rằng attention không tự động là bằng chứng giải thích đầy đủ).
 
 ---

@@ -1,6 +1,6 @@
 # Lab 3 · Bắt đầu với Hugging Face và Khảo sát Thuật toán Huấn luyện
 
-**DEEP_LEARNING · Plan Overview · V1.0 · 28/12/2026**
+**DEEP_LEARNING · Plan Overview · V1.1 · 29/12/2026**
 
 **Kết quả cần đạt** là một notebook chạy lại được từ đầu trên Windows và macOS, hoàn thành trọn vẹn hai bài của **Thực hành 3 · Chương 4 (Tinh chỉnh mô hình và các thuật toán huấn luyện)**:
 - **Bài 1:** Phân tích cảm xúc với mô hình có sẵn trên Hugging Face Hub và quan sát bước tách từ (`tokenizer`).
@@ -36,22 +36,53 @@ Tài liệu này mô tả quy trình, lệnh chuẩn bị môi trường, tham s
 
 ### Theo dõi một mẫu văn bản từ đầu đến cuối
 
-**Dữ liệu chính** là bộ phân loại văn bản nhị phân **IMDB** (tích cực / tiêu cực). Để chạy thuận tiện trên cả CPU lẫn GPU, dùng tập con cân bằng cố định theo seed `42` (ví dụ `2.000 train / 500 val / 500 test` trên CPU, hoặc mở rộng toàn bộ khi có GPU) và ghi rõ quy mô đã chạy vào `manifest.json`. Văn bản được tách từ bằng `AutoTokenizer` với `truncation=True, max_length=256` và đệm động theo từng batch qua `DataCollatorWithPadding`.
+**Dữ liệu chính** là bộ phân loại văn bản nhị phân **IMDB** (tích cực / tiêu cực). Tập gốc được lưu cục bộ tại `.data/lab/lab3/` (chỉ đọc sau khi tải, đối chiếu SHA-256 trước và sau lượt chạy). Để chạy thực tế mượt mà trên cả máy chỉ có CPU (`torch 2.16.0+cpu`) lẫn GPU CUDA, hệ thống tách phân tầng cố định theo `seed = 42` không giao nhau (`Train ∩ Val = ∅`) với quy mô minh bạch theo phần cứng (`CPU_STRATIFIED` trên CPU hoặc toàn bộ tập khi có GPU / đặt `DL_LAB3_FULL_CPU=1`) và ghi rõ vào `manifest.json`. Văn bản được tách từ bằng `AutoTokenizer` với `truncation=True, max_length=256` và đệm động theo từng batch qua `DataCollatorWithPadding`.
 
 <a id="setup"></a>
 
 ## 02. P00–P01 · Từ Terminal đến notebook
 
+### P00 · Chọn đúng thư mục và kích hoạt môi trường
+
+Windows PowerShell
+
 ```powershell
 Set-Location -LiteralPath "TOTAL_LAB-PARACTICE_DEEP_LEARNING"
+Get-Location
 .\.venv\Scripts\Activate.ps1
-python -m pip install torch transformers datasets evaluate accelerate scikit-learn matplotlib jupyterlab ipykernel pytest nbclient nbformat
-python -m pip check
-python -m ipykernel install --prefix "$env:VIRTUAL_ENV" --name dl-lab3 --display-name "Python 3 (DL Lab 3)"
-python -c "import torch, transformers, datasets, evaluate; print('Transformers', transformers.__version__, 'Datasets', datasets.__version__)"
+python -c "import sys; print(sys.executable); assert sys.prefix != sys.base_prefix"
 ```
 
-**Đạt P00–P01** khi các gói Hugging Face import thành công, `pip check` sạch và kernel `dl-lab3` sẵn sàng.
+macOS hoặc Linux
+
+```bash
+cd "TOTAL_LAB-PARACTICE_DEEP_LEARNING"
+source .venv/bin/activate
+python3 -c "import sys; print(sys.executable); assert sys.prefix != sys.base_prefix"
+```
+
+**Đạt P00** khi `sys.prefix` trỏ đúng vào `.venv` của dự án Deep Learning.
+
+### P01 · Cài đặt thư viện Hugging Face và đăng ký kernel `dl-lab3`
+
+```powershell
+python -m pip install torch transformers datasets evaluate accelerate scikit-learn matplotlib jupyterlab ipykernel pytest nbclient nbformat
+python -m pip check
+python -m ipykernel install --sys-prefix --name dl-lab3 --display-name "Python 3 (DL Lab 3)"
+jupyter kernelspec list
+python -c "import torch, transformers, datasets, evaluate; print('PyTorch', torch.__version__, 'Transformers', transformers.__version__, 'Datasets', datasets.__version__)"
+```
+
+| Tên gói khi cài | Tên import | Công dụng trong Lab 3 |
+|---|---|---|
+| `torch` | `torch` | Tensor, thiết bị CPU/CUDA, optimizer và gradient clipping. |
+| `transformers` | `transformers` | `AutoTokenizer`, `AutoModelForSequenceClassification`, `Trainer`, `EarlyStoppingCallback`. |
+| `datasets` | `datasets` | Tải và tách bộ dữ liệu văn bản nhị phân IMDB lưu tại `.data/lab/lab3/`. |
+| `evaluate`, `scikit-learn` | `evaluate`, `sklearn` | Tính Accuracy, Precision, Recall, F1-Score và Confusion Matrix 2×2. |
+| `accelerate` | `accelerate` | Backend điều phối huấn luyện bắt buộc cho Hugging Face `Trainer`. |
+| `matplotlib`, `pytest`, `nbclient`, `nbformat` | Công cụ vẽ & kiểm thử | Biểu đồ histogram, quỹ đạo LR, learning curves và chạy kiểm thử 4 tầng. |
+
+**Đạt P01** khi các gói Hugging Face import thành công, `pip check` sạch, kernel `dl-lab3` hiện trong `jupyter kernelspec list` và cell `C01` chạy không lỗi.
 
 <a id="part1"></a>
 
@@ -128,11 +159,12 @@ python -c "import torch, transformers, datasets, evaluate; print('Transformers',
 
 ## 08. P07 · Xuất kết quả và nghiệm thu
 
-- Đầu ra lưu tại `src/lab/lab_3/output/<run_id>/` (không commit).
-- [ ] Chạy **Restart Kernel and Run All Cells** không lỗi (`allow_errors=False`).
-- [ ] Hoàn thành đủ Bài 1 (Sentiment Hub) và Bài 2 (Fine-tune `Trainer` + khảo sát thuật toán Chương 4).
+- Đầu ra lưu tại `src/lab/lab_3/output/<run_id>/` (không commit; xác nhận bằng `git check-ignore -v src/lab/lab_3/output/probe.png`).
+- [ ] Chạy **Restart Kernel and Run All Cells** không lỗi (`allow_errors=False`) với bảng HTML tiếng Việt có dấu 100%.
+- [ ] Hoàn thành đủ Bài 1 (Sentiment Hub) và Bài 2 (Fine-tune `Trainer` + khảo sát 6 cấu hình thuật toán Chương 4).
 - [ ] 0 comment, 0 docstring giải thích, 0 icon/emoji trong mã `.py`, test, `.css` và code cell notebook.
 - [ ] Đủ 4 tầng kiểm thử `pytest` đạt xanh.
+- [ ] Hoàn thiện đủ tài liệu đồng bộ: `docs/description&report/architecture/adr/lab/lab3/architecture_lab3.md` (11 mục), `docs/description&report/audit/lab/lab3/code_base_audit.md`, `docs/description&report/report/lab/lab3/lab3_report.html`, hệ thống 9 `README.md` trong `src/lab/lab_3/` và 6 nhật ký tại `docs/save_log_agents/lab/lab3/`.
 
 <a id="trouble"></a>
 
@@ -152,6 +184,7 @@ python -c "import torch, transformers, datasets, evaluate; print('Transformers',
 | Nội dung | Nguồn |
 |---|---|
 | Tài liệu bài giảng | Chương 4 (`Chapter 4 - TINH CHINH MO HINH VA THUAT TOAN HUAN LUYEN (VI).pdf`, Slide 7–25) — TS. Nguyễn Thị Khánh Tiên (UTH) |
-| Hugging Face | [Fine-tune a pretrained model](https://huggingface.co/docs/transformers/en/training) · [Trainer API](https://huggingface.co/docs/transformers/main_classes/trainer) |
+| Hugging Face | [Fine-tune a pretrained model](https://huggingface.co/docs/transformers/en/training#fine-tune-a-pretrained-model) · [Sentiment Analysis Blog](https://huggingface.co/blog/sentiment-analysis-python) · [Trainer API](https://huggingface.co/docs/transformers/main_classes/trainer) |
+| Kaggle tham khảo (slide) | [Sentiment Analysis using Hugging Face](https://www.kaggle.com/code/gauravduttakiit/sentiment-analysis-using-hugging-face) · [Fine-tuning BERT for Text Classification](https://www.kaggle.com/code/neerajmohan/fine-tuning-bert-for-text-classification) |
 | PyTorch Optimizers | [torch.optim](https://pytorch.org/docs/stable/optim.html) · [clip_grad_norm_](https://pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html) |
 | Kiểm thử | [pytest](https://docs.pytest.org/) · [nbclient](https://nbclient.readthedocs.io/en/latest/client.html) |

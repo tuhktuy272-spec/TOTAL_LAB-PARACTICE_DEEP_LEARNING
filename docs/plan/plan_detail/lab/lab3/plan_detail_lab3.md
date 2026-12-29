@@ -1,10 +1,10 @@
 # Lab 3 · Kế hoạch triển khai chi tiết Hugging Face Transformers và Thuật toán Huấn luyện
 
-**DEEP_LEARNING · Plan Detail · V1.0 · 28/12/2026**
+**DEEP_LEARNING · Plan Detail · V1.1 · 29/12/2026**
 
 **Mục tiêu.** Mở `src/lab/lab_3/notebook/notebook_lab3.ipynb`, chọn kernel `dl-lab3` và chạy từ đầu đến cuối để hoàn thành Bài 1 (phân tích cảm xúc với Hugging Face Hub + tokenization) và Bài 2 (fine-tune `distilbert-base-uncased` bằng `Trainer` kèm so sánh Optimizer, LR Scheduler và Gradient Clipping).
 
-**Căn cứ.** Kế thừa P00–P07 của `plan_overview_lab3.md` V1.0 (Thực hành 3 · Chương 4). Đây là thiết kế đích; chỉ viết mã sau khi thống nhất kế hoạch.
+**Căn cứ.** Kế thừa P00–P07 của `plan_overview_lab3.md` V1.1 (Thực hành 3 · Chương 4) và đồng bộ 100% quy chuẩn kiến trúc/kiểm thử/tài liệu của Lab 1 và Lab 2. Đây là thiết kế đích; chỉ viết mã sau khi thống nhất kế hoạch.
 
 [01. Phạm vi](#scope) · [02. Kiến trúc](#architecture) · [03. Danh mục tệp](#files) · [04. Cấu hình](#config) · [05. Môi trường & import](#setup) · [06. Hàm xử lý](#functions) · [07. Bảng HTML](#html) · [08. Notebook](#notebook) · [09. Đầu ra](#outputs) · [10. Kiểm thử](#tests) · [11. Thứ tự triển khai](#delivery) · [12. Tra cứu](#refs)
 
@@ -53,7 +53,7 @@ flowchart TD
 | Thành phần | Được phép import | Giới hạn trách nhiệm (bị cấm) |
 |---|---|---|
 | `notebook/` | `lab_3.config`, `lab_3.src.*`, `IPython.display` | Chỉ điều phối, hiển thị và nhận xét. Không định nghĩa lại vòng lặp hay metric. |
-| `config/` | Thư viện chuẩn | Đọc `DL_LAB3_DATA_DIR`, `DL_LAB3_OUTPUT_DIR` lúc gọi. Không import `torch` hay `transformers`. |
+| `config/` | Chỉ thư viện chuẩn (`os`, `pathlib`, `dataclasses`) | Đọc `DL_LAB3_DATA_DIR`, `DL_LAB3_OUTPUT_ROOT` lúc gọi. Không import `torch` hay `transformers`. |
 | `src/inference.py` | `torch`, `transformers` | Bài 1: tách từ và dự đoán cảm xúc 10 câu mẫu. Không huấn luyện hay ghi file. |
 | `src/data.py` | `datasets`, `transformers`, `numpy` | Tải dữ liệu, tách `train`/`val`/`test`, thống kê độ dài token và tokenize. |
 | `src/trainer.py` | `torch`, `transformers`, `src/metrics.py` | Tạo optimizer (`AdamW`/`Adam`/`SGD`) và scheduler (`linear`/`cosine`/`constant`), chạy `Trainer` có `EarlyStoppingCallback` và ghi log `lr`. |
@@ -73,16 +73,24 @@ src/lab/lab_3/
 ├── README.md
 ├── __init__.py
 ├── __tests__/
+│   ├── .gitkeep
+│   ├── README.md
 │   └── test_lab3_flow.py
 ├── config/
 │   ├── __init__.py
 │   ├── paths.py
 │   ├── settings.py
+│   ├── README.md
 │   └── __tests__/
+│       ├── .gitkeep
+│       ├── README.md
 │       └── test_config.py
 ├── notebook/
 │   ├── notebook_lab3.ipynb
+│   ├── README.md
 │   └── __tests__/
+│       ├── .gitkeep
+│       ├── README.md
 │       ├── test_notebook.py
 │       └── test_run_notebook.py
 └── src/
@@ -94,11 +102,15 @@ src/lab/lab_3/
     ├── experiments.py
     ├── figures.py
     ├── export.py
+    ├── README.md
     ├── html_visualize/
     │   ├── __init__.py
+    │   ├── README.md
     │   ├── tables.py
     │   └── theme.css
     └── __tests__/
+        ├── .gitkeep
+        ├── README.md
         ├── test_inference.py
         ├── test_data.py
         ├── test_trainer.py
@@ -112,20 +124,55 @@ src/lab/lab_3/
 
 ## 04. Cấu hình (`config/paths.py`, `config/settings.py`)
 
-- `paths.py`: `repo_root()`, `data_root()` (`DL_LAB3_DATA_DIR`), `output_root()` (`DL_LAB3_OUTPUT_DIR`), yêu cầu đường dẫn tuyệt đối khi override.
-- `settings.py`:
-  - `SENTIMENT_MODEL_ID = "distilbert-base-uncased-finetuned-sst-2-english"`.
-  - `BASE_MODEL_ID = "distilbert-base-uncased"`.
-  - `SAMPLE_SENTENCES`: tuple 10 câu kiểm thử Bài 1.
-  - `DataConfig(dataset_name="imdb", max_length=256, train_size=2000, val_size=500, test_size=500, seed=42)`.
-  - `EXPERIMENT_SPECS`: tuple 6 cấu hình P05 (`EXP-FT-BASE`, `EXP-OPT-ADAM`, `EXP-OPT-SGD`, `EXP-SCH-COSINE`, `EXP-SCH-CONST`, `EXP-NO-CLIP`).
+### 4.1. `config/paths.py`
+
+```python
+import os
+from pathlib import Path
+
+LAB_DIR = Path(__file__).resolve().parents[1]
+ROOT = LAB_DIR.parents[2]
+DATA_DIR = ROOT / ".data" / "lab" / "lab3"
+NOTEBOOK_FILE = LAB_DIR / "notebook" / "notebook_lab3.ipynb"
+DEFAULT_OUTPUT = LAB_DIR / "output"
+
+
+def data_root():
+    value = os.environ.get("DL_LAB3_DATA_DIR")
+    if value is None:
+        return DATA_DIR.resolve()
+    candidate = Path(value).expanduser()
+    if not candidate.is_absolute():
+        raise ValueError("DL_LAB3_DATA_DIR must be an absolute path")
+    return candidate.resolve()
+
+
+def output_root():
+    value = os.environ.get("DL_LAB3_OUTPUT_ROOT")
+    if value is None:
+        return DEFAULT_OUTPUT.resolve()
+    candidate = Path(value).expanduser()
+    if not candidate.is_absolute():
+        raise ValueError("DL_LAB3_OUTPUT_ROOT must be an absolute path")
+    return candidate.resolve()
+```
+
+### 4.2. `config/settings.py`
+
+- `SENTIMENT_MODEL_ID = "distilbert-base-uncased-finetuned-sst-2-english"`.
+- `BASE_MODEL_ID = "distilbert-base-uncased"`.
+- `SAMPLE_SENTENCES`: tuple 10 câu kiểm thử Bài 1.
+- `DataConfig(dataset_name="imdb", max_length=256, train_size=2000, val_size=500, test_size=500, seed=42)` (hỗ trợ chế độ `CPU_STRATIFIED` minh bạch khi chạy CPU và mở rộng full trên GPU hoặc `DL_LAB3_FULL_CPU=1`).
+- `EXPERIMENT_SPECS`: tuple 6 cấu hình P05 (`EXP-FT-BASE`, `EXP-OPT-ADAM`, `EXP-OPT-SGD`, `EXP-SCH-COSINE`, `EXP-SCH-CONST`, `EXP-NO-CLIP`).
 
 <a id="setup"></a>
 
 ## 05. Môi trường và cơ chế import
 
-- Cố định seed bằng `transformers.set_seed(seed)`.
-- Hỗ trợ biến môi trường `DL_LAB3_OFFLINE_TEST=1` trong test để dùng `DistilBertConfig` siêu nhỏ khởi tạo nội bộ không cần tải mạng.
+- Cố định seed bằng `transformers.set_seed(seed)` và `torch.manual_seed(seed)`.
+- Hỗ trợ biến môi trường `DL_LAB3_SMOKE=1` (hoặc `DL_LAB3_OFFLINE_TEST=1`) trong test để dùng `DistilBertConfig` siêu nhỏ khởi tạo nội bộ không cần tải mạng.
+- Không gọi `matplotlib.use("Agg")` trong `src/figures.py` để giữ inline PNG hoạt động trong JupyterLab; chỉ đặt `matplotlib.use("Agg")` trong các file test vẽ hình.
+- Cô lập `IPYTHONDIR` và `JUPYTER_RUNTIME_DIR` vào `tmp_path` trong `test_run_notebook.py` để tránh lỗi quyền trên Windows sandbox.
 
 <a id="functions"></a>
 
@@ -143,8 +190,8 @@ src/lab/lab_3/
 
 ## 07. Hình vẽ và bảng HTML (`src/figures.py`, `src/html_visualize/`)
 
-- `plot_length_histogram`, `plot_lr_schedules`, `plot_training_curves`, `plot_confusion_matrix`.
-- `html_visualize/tables.py` + `theme.css` (`.lab3-table`) escape chuỗi văn bản bằng `html.escape` để tránh thẻ `<br />` làm vỡ bảng.
+- `plot_length_histogram`, `plot_lr_schedules`, `plot_training_curves`, `plot_confusion_matrix` (trả `Figure`, tiêu đề và nhãn trục bằng **tiếng Việt có dấu chuẩn**).
+- `html_visualize/tables.py` + `theme.css` (`.lab3-table`) escape chuỗi văn bản bằng `html.escape(..., quote=True)` để tránh thẻ `<br />` làm vỡ bảng; hỗ trợ 4 badge trạng thái `PASS`, `SKIP`, `FAIL`, `UNVERIFIED`.
 
 <a id="notebook"></a>
 
@@ -164,9 +211,11 @@ src/lab/lab_3/
 
 ## 09. Xuất tệp và quản lý đầu ra (`src/export.py`)
 
+Vòng đời phiên chạy đồng bộ với Lab 1 và Lab 2: `C01` tạo `output/<UTC_microsecond>_<hex6>/` (chặn ghi vào `.data`/`src`), chụp SHA-256 nguồn và ghi `manifest.json` trạng thái `RUNNING`; `C07` xuất toàn bộ CSV/PNG/checkpoint, đối chiếu SHA-256 nguồn trước/sau rồi chốt nguyên tử sang `COMPLETED` bằng `os.replace`. Kiểm tra quy tắc Git bằng `git check-ignore -v src/lab/lab_3/output/probe.png`.
+
 | Đích trong `src/lab/lab_3/output/<run_id>/` | Nội dung |
 |---|---|
-| `manifest.json` | Phiên bản gói, thiết bị, cấu hình dataset, seed, danh mục đầu ra |
+| `manifest.json` | `run_id`, `status`, `profile`, phiên bản gói, thiết bị, cấu hình dataset, seed, SHA-256 nguồn, danh mục đầu ra |
 | `part1_sentiment_samples.csv` | Kết quả Bài 1 trên 10 câu mẫu |
 | `experiments.csv` | So sánh 6 cấu hình huấn luyện trên `val` |
 | `lr_trajectories.csv` | Giá trị `learning_rate` theo bước |
@@ -210,7 +259,7 @@ python -m pytest -o pythonpath=src/lab --import-mode=importlib -ra src/lab/lab_3
 7. **IMP-06:** `src/figures.py`, `src/html_visualize/`, `test_visuals.py`.
 8. **IMP-07:** `src/export.py`, `test_export.py`.
 9. **IMP-08:** `notebook_lab3.ipynb`, `test_notebook.py`, `test_run_notebook.py`, `test_lab3_flow.py`.
-10. **IMP-09:** Chạy toàn bộ `pytest`, chạy sạch notebook trên dữ liệu thật và chốt README.
+10. **IMP-09:** Chạy toàn bộ `pytest` 4 tầng, chạy sạch notebook trên dữ liệu thật (bảng HTML tiếng Việt có dấu 100%), hoàn thiện `docs/description&report/architecture/adr/lab/lab3/architecture_lab3.md` (11 mục chuẩn HTML + badges), `docs/description&report/audit/lab/lab3/code_base_audit.md`, `docs/description&report/report/lab/lab3/lab3_report.html`, đủ 9 `README.md` trong `src/lab/lab_3/` và 6 nhật ký trong `docs/save_log_agents/lab/lab3/`.
 
 <a id="refs"></a>
 
